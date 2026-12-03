@@ -263,6 +263,8 @@
   .password-field input{width:100%;padding-right:48px!important;}
   .password-toggle{position:absolute;right:10px;border:0;background:transparent;color:var(--text-dim);font-size:20px;line-height:1;padding:6px;cursor:pointer;}
   .password-toggle:focus{color:var(--accent);outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
+  .exercise-card .icon.exercise-image-trigger{padding:0;overflow:hidden;border:0;background:#fff;cursor:zoom-in;}
+  .exercise-card .icon.exercise-image-trigger img{display:block;width:100%;height:100%;object-fit:contain;}
   @media(max-width:390px){.exercise-card{gap:8px}.exercise-card .meta{gap:7px}.exercise-card .info .name{font-size:14px}.exercise-card .icon{width:46px;height:46px;padding:7px}.exercise-card .weight-row{flex-wrap:wrap}.exercise-detail .pose-labels{font-size:10px;}}
   .weight-trend{font-size:13px;font-weight:800;min-width:12px;}
   .weight-trend.up{color:var(--success);}
@@ -3025,10 +3027,9 @@ function renderExercises(){
     const prevAvg = monthlyAverage(ex.id, prevMonthKey());
     const media = PILOT_EXERCISE_MEDIA[ex.id];
     card.innerHTML = `
-      <div class="icon">${ICONS[ex.id] || FALLBACK_ICON}</div>
+      ${media ? `<button class="icon exercise-image-trigger" type="button" data-media-id="${exId}" aria-label="${t('exercise_view_motion')}: ${exName}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"></button>` : `<div class="icon">${ICONS[ex.id] || FALLBACK_ICON}</div>`}
       <div class="info">
         <div class="name">${exName}</div>
-        ${media ? `<button class="exercise-media-btn" type="button" data-media-id="${exId}" aria-expanded="false">${t('exercise_view_motion')}</button>` : ''}
         <div class="meta">
           <span>${ex.sets} x ${exReps}</span>
           <span>${t('rest_label')}: ${ex.rest}"</span>
@@ -3048,19 +3049,12 @@ function renderExercises(){
         </div>
         <div class="done-tag">✓ ${t('completed_tag')}</div>
       </div>
-      ${media ? `<div class="exercise-detail" data-detail-id="${exId}"><button class="exercise-media-btn" type="button" data-media-id="${exId}" aria-label="${t('exercise_view_motion')}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"></button><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p></div>` : ''}
       <div class="checkwrap">
         <input type="checkbox" data-id="${exId}" aria-label="${t('complete_exercise_aria')}: ${exName}" ${checkedState[ex.id]?'checked':''}>
       </div>`;
     list.appendChild(card);
   });
-  list.querySelectorAll('.exercise-media-btn').forEach(btn=>btn.addEventListener('click', ()=>{
-    if(btn.querySelector('img')){ openExerciseMediaModal(btn.dataset.mediaId); return; }
-    const card = btn.closest('.exercise-card');
-    const open = card.classList.toggle('media-open');
-    btn.setAttribute('aria-expanded', String(open));
-    btn.textContent = t(open ? 'exercise_hide_motion' : 'exercise_view_motion');
-  }));
+  list.querySelectorAll('.exercise-image-trigger').forEach(btn=>btn.addEventListener('click', ()=>openExerciseMediaModal(btn.dataset.mediaId)));
   list.querySelectorAll('input[type=checkbox]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
       const id = cb.dataset.id;
