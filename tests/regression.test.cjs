@@ -515,3 +515,32 @@ test('Apple and Google stay hidden until SOCIAL_AUTH_ENABLED is turned on', () =
   assert.match(app, /class="auth-or"/);
   assert.match(app, /id="authSwitchToRegister"/);
 });
+
+test('every fixed exercise has exactly one existing image and AI exercises are matched by name', () => {
+  const block = (start, end = '\n};') => { const i = app.indexOf(start); assert.ok(i >= 0, start); return app.slice(i, app.indexOf(end, i) + end.length); };
+  const context = vm.createContext({});
+  vm.runInContext([
+    block('const EX = {'), block('const PILOT_EXERCISE_MEDIA = {'), block('const EXTRA_EXERCISE_MEDIA = {'),
+    block('const EXERCISE_MEDIA_NAME_RULES = [', '\n];'),
+    frontendFunction('normalizeExerciseName'), frontendFunction('exerciseMediaFor'),
+    'this.out = { EX, PILOT_EXERCISE_MEDIA, EXTRA_EXERCISE_MEDIA, exerciseMediaFor };'
+  ].join('\n'), context);
+  const { EX, PILOT_EXERCISE_MEDIA: media, EXTRA_EXERCISE_MEDIA: extra, exerciseMediaFor } = context.out;
+  const ids = Object.keys(EX);
+  assert.equal(ids.length, 48);
+  assert.deepEqual(Object.keys(media).sort(), ids.slice().sort());
+  for (const entry of [...Object.values(media), ...Object.values(extra)]) {
+    assert.ok(fs.existsSync(path.join(root, entry.src)), 'missing image file: ' + entry.src);
+    assert.ok(entry.start && entry.end, 'start/end text required: ' + entry.src);
+  }
+  for (const id of ids) assert.equal(exerciseMediaFor({ id, name: EX[id].name }), media[id], id);
+  const src = name => (exerciseMediaFor({ id: 'custom_x', name }) || {}).src || null;
+  assert.equal(src('Leg press (lighter, knee-friendly)'), media.la3.src);
+  assert.equal(src('Ωθήσεις πάγκου με αλτήρες'), media.ub2.src);
+  assert.equal(src('Overhead dumbbell press'), media.ua4.src);
+  assert.equal(src('Πλάγια σανίδα'), extra.side_plank.src);
+  assert.equal(src('Chin-ups'), extra.pull_up.src);
+  for (const name of ['Hammer curl με αλτήρες', 'Incline dumbbell press', 'Goblet squat', 'Nordic curl', 'Military press'])
+    assert.equal(src(name), null, name + ' must keep the SVG fallback');
+  assert.equal(exerciseMediaFor({ id: 'ua1', name: 'Incline dumbbell press' }), null, 'reused fixed ID with a new name must not show the old image');
+});

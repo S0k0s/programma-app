@@ -2976,8 +2976,10 @@ async function loadTodayWorkout(){
   renderDashboard();
 }
 
-// Approved-by-source pilot assets only. Composite legacy records and dynamic
-// custom_* exercises intentionally stay on the existing SVG fallback.
+// Image for every fixed catalog ID (48/48). Composite records use multi-panel
+// images. AI Coach (custom_*) exercises get an image through the name-based
+// matcher below (exerciseMediaFor), or keep the SVG fallback when no asset
+// clearly shows the same movement.
 const PILOT_EXERCISE_MEDIA = {
   ua1:{src:'assets/exercises/generated/ua1-corrected.png',start:'supine on the bench, bar above mid-chest',end:'bar touches lower-to-mid chest'},
   ua2:{src:'assets/exercises/generated/ua2-corrected.png',start:'hip hinge, dumbbell hanging below shoulder',end:'elbow drawn toward hip'},
@@ -3015,22 +3017,122 @@ const PILOT_EXERCISE_MEDIA = {
   lb2:{src:'assets/exercises/generated/lb2.png',start:'rear foot on bench with dumbbells',end:'front knee bent in split squat'},
   lb5:{src:'assets/exercises/generated/lb5.png',start:'heels lowered in calf machine',end:'heels raised high'},
   hlb1:{src:'assets/exercises/generated/hlb1.png',start:'standing on one leg',end:'torso hinged with free leg back'},
-  hlb2:{src:'assets/exercises/generated/hlb2.png',start:'standing squat start',end:'soft landing after jump'},
+  hlb2:{src:'assets/exercises/generated/hlb2-jump.png',start:'deep squat, ready to jump',end:'airborne, then soft landing with bent knees'},
   hlb3:{src:'assets/exercises/generated/hlb3.png',start:'back against wall, standing',end:'knees bent at right angle'},
   hlb4:{src:'assets/exercises/generated/hlb4.png',start:'upper back supported with backpack across hips',end:'hips fully extended'},
   hlb5:{src:'assets/exercises/generated/hlb5.png',start:'standing on one foot, heel lowered',end:'heel raised high'},
   ub1:{src:'assets/exercises/generated/ub1.png',start:'assisted pull-up arms extended',end:'chest lifted toward bar'},
   hla6:{src:'assets/exercises/generated/hla6.png',start:'high plank position',end:'alternating knee drive'},
-  hlb6:{src:'assets/exercises/generated/hlb6.png',start:'lying supine with knees bent',end:'alternating elbow toward opposite knee'},
+  hlb6:{src:'assets/exercises/generated/hlb6-composite.png',start:'bicycle crunch: supine, knees bent; side plank: on the forearm, hips down',end:'elbow toward opposite knee; side plank: hips lifted into a straight line'},
   la5:{src:'assets/exercises/generated/la5.png',start:'feet flat on floor',end:'heels raised high'},
   la6:{src:'assets/exercises/generated/la6.png',start:'plank and hanging raise start positions',end:'controlled core movement end positions'},
   lb1:{src:'assets/exercises/generated/lb1.png',start:'deadlift variation start',end:'standing lockout'},
   lb6:{src:'assets/exercises/generated/lb6.png',start:'cable crunch start',end:'flexed and oblique-focused finish'},
   hla3:{src:'assets/exercises/generated/ex_dumbbell_bulgarian_split_squat.png',start:'rear foot supported, standing split stance',end:'front knee bent in split squat'},
 };
+
+// Approved assets that no fixed catalog ID uses; only reachable through the
+// name-based matcher for AI Coach exercises.
+const EXTRA_EXERCISE_MEDIA = {
+  front_plank:{src:'assets/exercises/pilot/10_front_plank.png',start:'forearms and knees on the mat',end:'straight-body forearm plank'},
+  side_plank:{src:'assets/exercises/generated/ex_side_plank.png',start:'lying on the side, propped on the forearm',end:'hips lifted into a straight line'},
+  sumo_deadlift:{src:'assets/exercises/generated/ex_sumo_deadlift.png',start:'wide stance, bar on the floor',end:'standing lockout'},
+  lying_leg_curl:{src:'assets/exercises/generated/ex_lying_leg_curl_machine.png',start:'lying prone, legs extended',end:'heels curled toward glutes'},
+  cable_crunch:{src:'assets/exercises/generated/ex_kneeling_cable_crunch.png',start:'kneeling, rope beside the head',end:'torso flexed toward the floor'},
+  pull_up:{src:'assets/exercises/generated/ex_pull_up.png',start:'hanging with arms extended',end:'chin over the bar'},
+};
+// Ordered: the first matching rule wins, so specific variants come before
+// generic ones. A null target means "no asset shows this movement" and stops
+// matching (SVG fallback) instead of showing a misleading picture.
+// Names are lower-cased with Greek/Latin accents stripped before matching.
+const EXERCISE_MEDIA_NAME_RULES = [
+  [/bicycle crunch/, 'hlb6'],
+  [/side plank|πλαγια (πλανκ|σανιδα)/, 'x:side_plank'],
+  [/mountain climber/, 'hla6'],
+  [/cable crunch/, 'x:cable_crunch'],
+  [/hanging (leg|knee) raise/, 'la6'],
+  [/plank|πλανκ|σανιδα/, 'x:front_plank'],
+  [/hip thrust.*(backpack|σακιδιο)|(backpack|σακιδιο).*hip thrust/, 'hlb4'],
+  [/hip thrust/, 'lb4'],
+  [/glute bridge|γεφυρα/, 'hla2'],
+  [/single[- ]leg (rdl|romanian)/, 'hlb1'],
+  [/stiff[- ]leg|romanian|\brdl\b/, 'la2'],
+  [/sumo deadlift/, 'x:sumo_deadlift'],
+  [/deadlift|αρση θανατου/, 'lb1'],
+  [/single[- ]leg calf|γαμπ.*ενα ποδι/, 'hlb5'],
+  [/(calf|γαμπ).*(machine|μηχανημα)/, 'lb5'],
+  [/calf.*step|σκαλοπατι/, 'hla5'],
+  [/calf|γαμπ/, 'la5'],
+  [/leg press/, 'la3'],
+  [/leg extension|εκτασεις ποδιων/, 'lb3'],
+  [/(lying|prone) leg curl/, 'x:lying_leg_curl'],
+  [/leg curl|hamstring curl/, 'la4'],
+  [/nordic|wrist curl|hammer/, null],
+  [/bulgarian/, 'lb2'],
+  [/lunge|προβολ|πισωβημα/, 'hla4'],
+  [/wall sit/, 'hlb3'],
+  [/jump squat|squat jump/, 'hlb2'],
+  [/(bodyweight|air) squat|καθισματα σωματικου/, 'hla1'],
+  [/(barbell|back) squat|squat με μπαρα/, 'la1'],
+  [/goblet|front squat|overhead squat|hack squat|smith|split squat/, null],
+  [/squat|καθισματα/, 'hla1'],
+  [/incline push[- ]?up/, 'hub2'],
+  [/pike push[- ]?up/, 'hua4'],
+  [/push[- ]?ups?\b|πιεσεις εδαφους|καμψεις/, 'hua1'],
+  [/incline|decline|κεκλιμεν/, null],
+  [/(dumbbell|\bdb\b|αλτηρ).*(bench )?press.*|.*(bench press|πιεσεις παγκου|ωθησεις παγκου).*(dumbbell|αλτηρ)/, 'db_press_check'],
+  [/bench press|πιεσεις παγκου|παγκος με μπαρα/, 'ua1'],
+  [/skull ?crusher/, 'ub6'],
+  [/push[- ]?down/, 'ua5'],
+  [/(bench|παγκο).*dips?\b|\bdips?\b.*(bench|παγκο)/, 'hua5'],
+  [/(chair|καρεκλα).*dips?\b|\bdips?\b.*(chair|καρεκλα)/, 'hub6'],
+  [/(band|λαστιχο).*(lateral raise|πλαγιες ανυψωσεις)|(lateral raise|πλαγιες ανυψωσεις).*(band|λαστιχο)/, 'hub4'],
+  [/lateral raise|πλαγιες ανυψωσεις/, 'ub4'],
+  [/lat pull[- ]?down/, 'ua3'],
+  [/assisted pull[- ]?up/, 'ub1'],
+  [/wide[- ]grip.*pull[- ]?up|πλατια λαβη/, 'hub1'],
+  [/park bar|μπαρα παρκου/, 'hua3'],
+  [/pull[- ]?ups?\b|chin[- ]?ups?\b|ελξεις/, 'x:pull_up'],
+  [/cable row|seated row/, 'ub3'],
+  [/(band|λαστιχο).*row|row.*(band|λαστιχο)|κωπηλατ.*λαστιχο|λαστιχο.*κωπηλατ/, 'hua2'],
+  [/(dumbbell|one[- ]arm|single[- ]arm).*row|κωπηλατ.*αλτηρ/, 'ua2'],
+  [/barbell curl|curl με μπαρα|δικεφαλ.*μπαρα/, 'ua6'],
+  [/(band|λαστιχο).*curl|curl.*(band|λαστιχο)/, 'hub5'],
+  [/\bcurl|δικεφαλ/, 'ub5'],
+];
+function normalizeExerciseName(name){
+  const raw = typeof name === 'string' ? name : [name && name.en, name && name.el].filter(Boolean).join(' ');
+  return String(raw || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+// Returns {src,start,end} or null. Fixed catalog IDs keep their own image
+// unless the AI Coach reused the ID with a different name; anything else is
+// matched by name against the rules above.
+function exerciseMediaFor(ex){
+  if(!ex) return null;
+  const fixed = Object.prototype.hasOwnProperty.call(EX, ex.id) ? EX[ex.id] : null;
+  if(fixed && PILOT_EXERCISE_MEDIA[ex.id]){
+    const sameName = typeof ex.name !== 'string' || ex.name === fixed.name.en || ex.name === fixed.name.el;
+    if(sameName) return PILOT_EXERCISE_MEDIA[ex.id];
+  }
+  const n = normalizeExerciseName(ex.name);
+  if(!n) return null;
+  for(const [re, target] of EXERCISE_MEDIA_NAME_RULES){
+    if(!re.test(n)) continue;
+    if(target === null) return null;
+    if(target === 'db_press_check'){
+      // Dumbbell flat press only; a dumbbell shoulder/overhead press is a different movement.
+      if(/shoulder|overhead|military|ωμων/.test(n)) return PILOT_EXERCISE_MEDIA.ua4;
+      if(/bench|παγκου|chest|στηθ|\bdb press\b/.test(n)) return PILOT_EXERCISE_MEDIA.ub2;
+      continue;
+    }
+    return target.startsWith('x:') ? EXTRA_EXERCISE_MEDIA[target.slice(2)] : (PILOT_EXERCISE_MEDIA[target] || null);
+  }
+  return null;
+}
 let exerciseMediaModal;
 function openExerciseMediaModal(id){
-  const media=PILOT_EXERCISE_MEDIA[id]; if(!media) return;
+  const ex=DAYS[currentDay].exercises.find(x=>x.id===id)||Object.values(DAYS).flatMap(d=>d.exercises).find(x=>x.id===id);
+  const media=exerciseMediaFor(ex); if(!media) return;
   if(!exerciseMediaModal){
     exerciseMediaModal=document.createElement('div');
     exerciseMediaModal.className='exercise-media-modal';
@@ -3041,7 +3143,6 @@ function openExerciseMediaModal(id){
     exerciseMediaModal.querySelector('.exercise-media-close').addEventListener('click',closeExerciseMediaModal);
     document.addEventListener('keydown',e=>{if(e.key==='Escape') closeExerciseMediaModal();});
   }
-  const ex=DAYS[currentDay].exercises.find(x=>x.id===id)||Object.values(DAYS).flatMap(d=>d.exercises).find(x=>x.id===id);
   const name=ex?escapeHtml(L2(ex.name)):'';
   exerciseMediaModal.querySelector('.exercise-media-content').innerHTML=`<img src="${media.src}" alt="${t('exercise_image_alt')}: ${name}"><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p>`;
   exerciseMediaModal.classList.add('open');
@@ -3066,7 +3167,7 @@ function renderExercises(){
     const exId = escapeHtml(ex.id);
     const savedWeight = exerciseWeights[ex.id];
     const prevAvg = monthlyAverage(ex.id, prevMonthKey());
-    const media = PILOT_EXERCISE_MEDIA[ex.id];
+    const media = exerciseMediaFor(ex);
     card.innerHTML = `
       ${media ? `<button class="icon exercise-image-trigger" type="button" data-media-id="${exId}" aria-label="${t('exercise_view_motion')}: ${exName}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"></button>` : `<div class="icon">${ICONS[ex.id] || FALLBACK_ICON}</div>`}
       <div class="info">

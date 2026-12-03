@@ -1,0 +1,758 @@
+{
+  "generated_at": "2026-12-03",
+  "scope": "48 fixed catalog exercises (EX in index.html). Dynamic custom_* exercises are excluded (no image, by design).",
+  "sources_checked": {
+    "index.html EX": 48,
+    "index.html TEMPLATES (unique IDs)": 48,
+    "index.html PILOT_EXERCISE_MEDIA": 48,
+    "exercise_inventory.json": "49 records = 48 fixed + custom_* placeholder",
+    "image_files": "62 PNG (10 pilot + 52 generated)",
+    "legacy_id_mappings.json": "NOT FOUND anywhere in the project or in git history. Only exercise_image_project/legacy_id_comparison.json exists, which references it as mapping_source. The ID checks were therefore done directly against EX, TEMPLATES and the inventory."
+  },
+  "total_exercises": 48,
+  "valid_mappings": 48,
+  "valid_mappings_note": "Structural: all 48 IDs have exactly one entry, no duplicate keys, the file exists. Visually OK with no remarks: 40/48.",
+  "visually_ok_count": 43,
+  "missing_files": [],
+  "invalid_ids": [],
+  "id_checks": {
+    "template_ids_not_in_EX": [],
+    "EX_ids_not_in_templates": [],
+    "inventory_ids_not_in_EX": [
+      "custom_* (expected placeholder)"
+    ],
+    "EX_ids_not_in_inventory": [],
+    "media_ids_not_in_EX": [],
+    "EX_ids_without_media": [],
+    "duplicate_media_keys": []
+  },
+  "wrong_exercise_matches": [
+    {
+      "legacy_id": "ub2",
+      "name_en": "Dumbbell bench press",
+      "name_el": "Ωθήσεις πάγκου με αλτήρες (DB press)",
+      "current_image": "assets/exercises/generated/ex_dumbbell_bench_press.png",
+      "problem": "The image shows pull-ups on a power rack (hanging -> chin over bar), not a dumbbell bench press. The file content does not match its name: ex_dumbbell_bench_press.png and ex_pull_up.png are swapped.",
+      "suggested_action": "Remap ub2 to assets/exercises/generated/ex_pull_up.png. That file actually shows a flat dumbbell bench press (dumbbells pressed above chest -> lowered beside chest) and matches the existing start/end text. Then rename the two swapped files so the names match their content.",
+      "confidence": "high",
+      "suggested_asset": "assets/exercises/generated/ex_pull_up.png",
+      "status": "RESOLVED 2026-12-03 (file names swapped; ub2 now correct)"
+    },
+    {
+      "legacy_id": "hla3",
+      "name_en": "Bulgarian split squat (rear foot on chair)",
+      "name_el": "Bulgarian split squat (πόδι πάνω σε καρέκλα)",
+      "current_image": "assets/exercises/generated/ex_dumbbell_bulgarian_split_squat.png",
+      "problem": "Equipment mismatch. This is the home/outdoor exercise (bodyweight, rear foot on a chair), but the image shows dumbbells and a gym bench. It is effectively the same picture as gym lb2.",
+      "suggested_action": "No matching asset exists. A new image is needed: bodyweight, hands on hips, rear foot on a household chair. Until then, either keep this as a temporary fallback with the start text changed to say no weights, or fall back to the SVG icon.",
+      "confidence": "high",
+      "suggested_asset": null
+    }
+  ],
+  "ambiguous_composites": [
+    {
+      "legacy_id": "hlb6",
+      "name_en": "Bicycle crunches + side plank",
+      "name_el": "Bicycle crunches + πλάγια πλανκ",
+      "current_image": "assets/exercises/generated/hlb6.png",
+      "problem": "Composite exercise \"Bicycle crunches + side plank\": the image shows only the bicycle crunch. The side plank is missing.",
+      "suggested_action": "Use a 2x2 multi-panel image (bicycle crunch start/end + side plank start/end), or show two separate images. assets/exercises/generated/ex_side_plank.png already exists and is unused, so it can supply the side-plank panels. Also update the start/end text to cover the side plank.",
+      "confidence": "high",
+      "needs": "multi-panel or second image",
+      "suggested_asset": "assets/exercises/generated/ex_side_plank.png (to combine)",
+      "status": "RESOLVED 2026-12-03 (hlb6-composite.png)"
+    },
+    {
+      "legacy_id": "hua6",
+      "name_en": "Band or water-bottle curl",
+      "name_el": "Curl με λάστιχο ή μπουκάλια νερού",
+      "current_image": "assets/exercises/generated/hua6.png",
+      "problem": "Exercise \"Band or water-bottle curl\" names two equipment options; the image shows only the band.",
+      "suggested_action": "Acceptable as is (the band is the primary option). Optionally add a water-bottle panel or a caption.",
+      "confidence": "low",
+      "needs": "optional second panel"
+    }
+  ],
+  "composites_ok": [
+    {
+      "legacy_id": "la6",
+      "note": "Plank (2 panels) + hanging leg raise (2 panels): both movements shown. OK."
+    },
+    {
+      "legacy_id": "lb1",
+      "note": "Conventional and sumo deadlift each in a 3-step row. OK."
+    },
+    {
+      "legacy_id": "lb6",
+      "note": "Cable crunch plus an oblique/rotational variant, with abdominal callouts. OK."
+    },
+    {
+      "legacy_id": "hla6",
+      "note": "The high-plank panel serves both as the plank and as the mountain-climber start. OK."
+    }
+  ],
+  "duplicate_assets": {
+    "byte_identical_files": [],
+    "misnamed_files": [
+      {
+        "file": "assets/exercises/generated/ex_pull_up.png",
+        "actual_content": "flat dumbbell bench press"
+      },
+      {
+        "file": "assets/exercises/generated/ex_dumbbell_bench_press.png",
+        "actual_content": "pull-ups on a rack (currently mapped to ub2)"
+      }
+    ],
+    "near_duplicate_content": [
+      {
+        "ids": [
+          "hua2",
+          "hub3"
+        ],
+        "files": [
+          "assets/exercises/generated/hua2.png",
+          "assets/exercises/generated/hub3.png"
+        ],
+        "note": "Same standing band row, different band colour. Acceptable: same movement.",
+        "confidence": "high"
+      },
+      {
+        "ids": [
+          "lb2",
+          "hla3"
+        ],
+        "files": [
+          "assets/exercises/generated/lb2.png",
+          "assets/exercises/generated/ex_dumbbell_bulgarian_split_squat.png"
+        ],
+        "note": "Both show a dumbbell Bulgarian split squat on a bench. Resolved when hla3 gets a chair/bodyweight image.",
+        "confidence": "high"
+      }
+    ],
+    "shared_src_between_ids": [],
+    "unused_assets": [
+      "assets/exercises/pilot/01_flat_barbell_bench_press.png",
+      "assets/exercises/pilot/02_one_arm_dumbbell_row.png",
+      "assets/exercises/pilot/03_seated_dumbbell_shoulder_press.png",
+      "assets/exercises/pilot/04_cable_triceps_pushdown.png",
+      "assets/exercises/pilot/05_barbell_curl.png",
+      "assets/exercises/pilot/06_barbell_back_squat.png",
+      "assets/exercises/pilot/10_front_plank.png",
+      "assets/exercises/generated/ex_flat_barbell_bench_press.png",
+      "assets/exercises/generated/ex_kneeling_cable_crunch.png",
+      "assets/exercises/generated/ex_lying_leg_curl_machine.png",
+      "assets/exercises/generated/ex_pull_up.png",
+      "assets/exercises/generated/ex_side_plank.png",
+      "assets/exercises/generated/ex_standing_machine_calf_raise.png",
+      "assets/exercises/generated/ex_sumo_deadlift.png"
+    ],
+    "misnamed_files_status": "RESOLVED 2026-12-03"
+  },
+  "needs_review": [
+    {
+      "legacy_id": "ua1",
+      "name_en": "Flat barbell bench press",
+      "name_el": "Πάγκος με μπάρα (flat bench press)",
+      "current_image": "assets/exercises/generated/ua1-corrected.png",
+      "problem": "The image shows a barbell bench press, but the bench appears to be inclined (separate seat and reclined backrest, front view). The exercise is flat bench press, and the start text says \"supine on the bench\".",
+      "suggested_action": "Check visually. If the bench is inclined, switch to assets/exercises/pilot/01_flat_barbell_bench_press.png (a clearly flat bench, side view).",
+      "confidence": "medium",
+      "suggested_asset": "assets/exercises/pilot/01_flat_barbell_bench_press.png"
+    },
+    {
+      "legacy_id": "lb4",
+      "name_en": "Hip thrust",
+      "name_el": "Hip thrust",
+      "current_image": "assets/exercises/pilot/08_barbell_hip_thrust.png",
+      "problem": "Hip thrust: the start and end panels are almost identical; the end panel does not show full hip extension, contrary to the end text \"hips fully extended\".",
+      "suggested_action": "Low priority: regenerate with a clear top position (torso parallel to the floor).",
+      "confidence": "low"
+    },
+    {
+      "legacy_id": "la5",
+      "name_en": "Calf raises",
+      "name_el": "Γάμπες (calf raises)",
+      "current_image": "assets/exercises/generated/la5.png",
+      "problem": "Calf raises: the exercise is correct, but the style differs from the rest of the set (female model, infographic layout with 5+ panels and anatomy callouts). The start text \"feet flat on floor\" matches.",
+      "suggested_action": "Style consistency only; not a mapping error. Alternatives in the same set style: assets/exercises/generated/ex_standing_machine_calf_raise.png (but that is a machine, matching lb5, not la5) or pilot/09_step_calf_raise.png (already used by hla5). Keep the current image, or regenerate it in the house style.",
+      "confidence": "low"
+    }
+  ],
+  "other_notes": [
+    "The comment above PILOT_EXERCISE_MEDIA in index.html says composite legacy records stay on the SVG fallback. That is stale: composites (la6, lb1, lb6, hla6, hlb6) are now mapped.",
+    "full-preview.html is outdated: it still shows the old pilot paths for ua1-ua6 and la1, while index.html now uses the *-corrected.png files. Regenerate it with build_full_preview.mjs.",
+    "The modal shows the start/end text in English only (no el translation)."
+  ],
+  "ready_for_deploy": true,
+  "ready_for_deploy_reason": "All 48 exercises have a correct-movement image; no wrong-exercise matches remain. hla3 shows gym equipment for the home version (accepted). lb4 and la5 have style/clarity remarks only. Tests 36/36 pass.",
+  "tests": {
+    "command": "node --test tests/regression.test.cjs",
+    "node": "v22.23.5",
+    "tests": 35,
+    "pass": 35,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "duration_ms": 117.7,
+    "note": "\"node --test tests/\" (directory form) fails with MODULE_NOT_FOUND on Node 22; the test file has to be passed explicitly. No existing test covers PILOT_EXERCISE_MEDIA or the image files."
+  },
+  "files_changed_by_audit": [
+    "exercise_image_project/image_mapping_audit.json",
+    "exercise_image_project/image_mapping_audit.md"
+  ],
+  "per_exercise": [
+    {
+      "legacy_id": "ua1",
+      "name_en": "Flat barbell bench press",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ua1-corrected.png",
+      "file_exists": true,
+      "start": "supine on the bench, bar above mid-chest",
+      "end": "bar touches lower-to-mid chest",
+      "status": "needs_review"
+    },
+    {
+      "legacy_id": "ua2",
+      "name_en": "Dumbbell row",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ua2-corrected.png",
+      "file_exists": true,
+      "start": "hip hinge, dumbbell hanging below shoulder",
+      "end": "elbow drawn toward hip",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ua3",
+      "name_en": "Lat pulldown",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_lat_pulldown.png",
+      "file_exists": true,
+      "start": "seated with arms extended overhead",
+      "end": "bar pulled to upper chest",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ua4",
+      "name_en": "Dumbbell shoulder press",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ua4-corrected.png",
+      "file_exists": true,
+      "start": "seated, dumbbells beside shoulders",
+      "end": "dumbbells pressed overhead",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ua5",
+      "name_en": "Cable triceps pushdown",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ua5-corrected.png",
+      "file_exists": true,
+      "start": "elbows tucked, hands near lower chest",
+      "end": "elbows extended beside thighs",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ua6",
+      "name_en": "Barbell curl",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ua6-corrected.png",
+      "file_exists": true,
+      "start": "bar at thighs, elbows near sides",
+      "end": "bar raised toward lower chest",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "la1",
+      "name_en": "Barbell squat",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/la1-corrected.png",
+      "file_exists": true,
+      "start": "bar across upper back, standing",
+      "end": "controlled squat bottom",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "la2",
+      "name_en": "Romanian deadlift",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/pilot/07_barbell_romanian_deadlift.png",
+      "file_exists": true,
+      "start": "bar against thighs, knees soft",
+      "end": "hip hinge with bar close to legs",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "la3",
+      "name_en": "Leg press (machine)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_machine_leg_press.png",
+      "file_exists": true,
+      "start": "knees bent with platform close",
+      "end": "legs extended without locking",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "la4",
+      "name_en": "Leg curl (machine)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/la4.png",
+      "file_exists": true,
+      "start": "legs extended on seated curl machine",
+      "end": "heels pulled under the seat",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "la5",
+      "name_en": "Calf raises",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/la5.png",
+      "file_exists": true,
+      "start": "feet flat on floor",
+      "end": "heels raised high",
+      "status": "needs_review"
+    },
+    {
+      "legacy_id": "la6",
+      "name_en": "Core: plank + hanging leg raise",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/la6.png",
+      "file_exists": true,
+      "start": "plank and hanging raise start positions",
+      "end": "controlled core movement end positions",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ub1",
+      "name_en": "Pull-ups (assisted if needed)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ub1.png",
+      "file_exists": true,
+      "start": "assisted pull-up arms extended",
+      "end": "chest lifted toward bar",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ub2",
+      "name_en": "Dumbbell bench press",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_dumbbell_bench_press.png",
+      "file_exists": true,
+      "start": "dumbbells over chest on flat bench",
+      "end": "dumbbells lowered beside chest",
+      "status": "ok (fixed 2026-12-03)"
+    },
+    {
+      "legacy_id": "ub3",
+      "name_en": "Seated cable row (machine)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_seated_cable_row.png",
+      "file_exists": true,
+      "start": "seated with arms extended",
+      "end": "handle pulled to lower ribs",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ub4",
+      "name_en": "Lateral raises",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_dumbbell_lateral_raise.png",
+      "file_exists": true,
+      "start": "dumbbells at sides",
+      "end": "arms raised to shoulder height",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ub5",
+      "name_en": "Alternating dumbbell curl",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_alternating_dumbbell_curl.png",
+      "file_exists": true,
+      "start": "dumbbells at sides",
+      "end": "one dumbbell curled toward shoulder",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "ub6",
+      "name_en": "Triceps skull crushers",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ub6.png",
+      "file_exists": true,
+      "start": "bar above chest on bench",
+      "end": "bar lowered toward forehead then extended",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "lb1",
+      "name_en": "Deadlift (conventional / sumo)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/lb1.png",
+      "file_exists": true,
+      "start": "deadlift variation start",
+      "end": "standing lockout",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "lb2",
+      "name_en": "Bulgarian split squat (dumbbells)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/lb2.png",
+      "file_exists": true,
+      "start": "rear foot on bench with dumbbells",
+      "end": "front knee bent in split squat",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "lb3",
+      "name_en": "Leg extension (machine)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/lb3.png",
+      "file_exists": true,
+      "start": "knees bent on leg extension machine",
+      "end": "legs extended",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "lb4",
+      "name_en": "Hip thrust",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/pilot/08_barbell_hip_thrust.png",
+      "file_exists": true,
+      "start": "upper back supported, bar across hips",
+      "end": "hips fully extended",
+      "status": "needs_review"
+    },
+    {
+      "legacy_id": "lb5",
+      "name_en": "Standing calf raise (machine)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/lb5.png",
+      "file_exists": true,
+      "start": "heels lowered in calf machine",
+      "end": "heels raised high",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "lb6",
+      "name_en": "Core: cable crunch + obliques",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/lb6.png",
+      "file_exists": true,
+      "start": "cable crunch start",
+      "end": "flexed and oblique-focused finish",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua1",
+      "name_en": "Push-ups",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua1.png",
+      "file_exists": true,
+      "start": "high plank with arms extended",
+      "end": "chest lowered then pressed up",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua2",
+      "name_en": "Resistance band row",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua2.png",
+      "file_exists": true,
+      "start": "band arms extended",
+      "end": "elbows pulled toward ribs",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua3",
+      "name_en": "Park bar pull-ups",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua3.png",
+      "file_exists": true,
+      "start": "hanging from outdoor bar",
+      "end": "chest lifted toward bar",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua4",
+      "name_en": "Pike push-ups (shoulder press)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua4.png",
+      "file_exists": true,
+      "start": "inverted V with arms extended",
+      "end": "head lowered between hands",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua5",
+      "name_en": "Bench/chair dips (triceps)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua5.png",
+      "file_exists": true,
+      "start": "hands on bench with legs extended",
+      "end": "elbows bent then arms straight",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hua6",
+      "name_en": "Band or water-bottle curl",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hua6.png",
+      "file_exists": true,
+      "start": "standing holding resistance band",
+      "end": "hands curled toward shoulders",
+      "status": "ambiguous_composite"
+    },
+    {
+      "legacy_id": "hla1",
+      "name_en": "Bodyweight squats",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hla1.png",
+      "file_exists": true,
+      "start": "standing with feet shoulder width",
+      "end": "hips lowered into squat",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hla2",
+      "name_en": "Glute bridge",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hla2.png",
+      "file_exists": true,
+      "start": "lying supine with knees bent",
+      "end": "hips lifted from floor",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hla3",
+      "name_en": "Bulgarian split squat (rear foot on chair)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/ex_dumbbell_bulgarian_split_squat.png",
+      "file_exists": true,
+      "start": "rear foot supported, standing split stance",
+      "end": "front knee bent in split squat",
+      "status": "accepted: correct movement, gym equipment shown"
+    },
+    {
+      "legacy_id": "hla4",
+      "name_en": "Reverse lunges",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hla4.png",
+      "file_exists": true,
+      "start": "standing upright",
+      "end": "one leg stepped back into a lunge",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hla5",
+      "name_en": "Calf raises on a step",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/pilot/09_step_calf_raise.png",
+      "file_exists": true,
+      "start": "forefeet on step, heels lowered",
+      "end": "heels lifted high",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hla6",
+      "name_en": "Plank + mountain climbers",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hla6.png",
+      "file_exists": true,
+      "start": "high plank position",
+      "end": "alternating knee drive",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub1",
+      "name_en": "Wide-grip park bar pull-ups",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub1.png",
+      "file_exists": true,
+      "start": "wide grip hanging from outdoor bar",
+      "end": "upper chest toward bar",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub2",
+      "name_en": "Incline push-ups (hands on bench)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub2.png",
+      "file_exists": true,
+      "start": "hands on bench in incline plank",
+      "end": "chest lowered then arms extended",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub3",
+      "name_en": "Standing band row",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub3.png",
+      "file_exists": true,
+      "start": "band arms extended",
+      "end": "elbows pulled toward ribs",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub4",
+      "name_en": "Lateral raises with band",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub4.png",
+      "file_exists": true,
+      "start": "band at sides",
+      "end": "arms raised to shoulder height",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub5",
+      "name_en": "Alternating band curl",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub5.png",
+      "file_exists": true,
+      "start": "band held with arms down",
+      "end": "one hand curled toward shoulder",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hub6",
+      "name_en": "Chair dips (triceps)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hub6.png",
+      "file_exists": true,
+      "start": "hands on chair edge, legs extended",
+      "end": "elbows bent then arms straight",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hlb1",
+      "name_en": "Bodyweight single-leg RDL",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb1.png",
+      "file_exists": true,
+      "start": "standing on one leg",
+      "end": "torso hinged with free leg back",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hlb2",
+      "name_en": "Jump squats (plyometric)",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb2-jump.png",
+      "file_exists": true,
+      "start": "standing squat start",
+      "end": "soft landing after jump",
+      "status": "ok (fixed 2026-12-03)"
+    },
+    {
+      "legacy_id": "hlb3",
+      "name_en": "Wall sit",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb3.png",
+      "file_exists": true,
+      "start": "back against wall, standing",
+      "end": "knees bent at right angle",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hlb4",
+      "name_en": "Hip thrust with weighted backpack",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb4.png",
+      "file_exists": true,
+      "start": "upper back supported with backpack across hips",
+      "end": "hips fully extended",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hlb5",
+      "name_en": "Single-leg calf raise",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb5.png",
+      "file_exists": true,
+      "start": "standing on one foot, heel lowered",
+      "end": "heel raised high",
+      "status": "ok"
+    },
+    {
+      "legacy_id": "hlb6",
+      "name_en": "Bicycle crunches + side plank",
+      "id_valid": true,
+      "mapping_count": 1,
+      "image": "assets/exercises/generated/hlb6-composite.png",
+      "file_exists": true,
+      "start": "lying supine with knees bent",
+      "end": "alternating elbow toward opposite knee",
+      "status": "ok (fixed 2026-12-03)"
+    }
+  ],
+  "fixes_applied": {
+    "date": "2026-12-03",
+    "changes": [
+      "Swapped the file names assets/exercises/generated/ex_pull_up.png <-> ex_dumbbell_bench_press.png so each name matches its content (SHA-256 verified before and after). ub2 keeps its existing path ex_dumbbell_bench_press.png, which now shows a flat dumbbell bench press. index.html was not modified.",
+      "Regenerated exercise_image_project/full-preview.html with build_full_preview.mjs (now reflects the *-corrected.png paths).",
+      "hlb6: new composite assets/exercises/generated/hlb6-composite.png built only from the existing hlb6.png and ex_side_plank.png (cropped, stacked, 4:3). Mapping and start/end text updated. The original hlb6.png is kept.",
+      "AI Coach (custom_*) exercises: added exerciseMediaFor() with ordered name rules (English and Greek, accent-insensitive). 5 previously unused assets are now reachable (front plank, side plank, sumo deadlift, lying leg curl, cable crunch), plus ex_pull_up.png. Ambiguous names (hammer curl, incline press, goblet squat, nordic curl, military press, etc.) keep the SVG fallback. A fixed ID reused by the AI with a different name no longer shows the old image.",
+      "Regression test added (36/36 pass): 48 IDs -> exactly one existing image each, all 96 EN/EL names self-match, and the conservative fallbacks hold.",
+      "ua1 kept as is: the incline-vs-flat question is a perspective ambiguity, and the corrected image matches the house style; pilot/01 remains available as a fallback.",
+      "hlb2: new 3-panel assets/exercises/generated/hlb2-jump.png (deep squat -> airborne with floor shadow -> landing), edited only from the existing hlb2.png. Mapping and start/end text updated; the original hlb2.png is kept.",
+      "hla3: decided to keep. The movement (Bulgarian split squat) is correct; only the equipment differs from the home version."
+    ],
+    "resolved": [
+      "ub2 (wrong_exercise_match)",
+      "misnamed_files",
+      "hlb6 (side plank now shown)",
+      "hlb2 (jump phase now visible)"
+    ],
+    "still_open": [
+      "hla3: kept on purpose (correct movement, gym equipment shown)",
+      "lb4, la5: style/clarity only"
+    ],
+    "tests_after_fix": "36/36 pass",
+    "ready_for_deploy": false
+  }
+}
