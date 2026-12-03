@@ -253,6 +253,12 @@
   .exercise-detail .pose-labels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:11px;color:var(--text-dim);}
   .exercise-detail .pose-labels span{padding:7px 8px;border:1px solid var(--line);border-radius:8px;}
   .exercise-detail .draft-note{margin:8px 0 0;font-size:11px;color:var(--amber);line-height:1.35;}
+  .exercise-media-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);}
+  .exercise-media-modal.open{display:flex;}
+  .exercise-media-dialog{position:relative;width:min(94vw,620px);max-height:92vh;overflow:auto;padding:14px;border:1px solid var(--accent);border-radius:18px;background:var(--panel);box-shadow:0 20px 70px rgba(0,0,0,.45);}
+  .exercise-media-dialog img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;}
+  .exercise-media-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:1;}
+  .exercise-media-dialog .pose-labels{margin-top:10px;}
   @media(max-width:390px){.exercise-card{gap:8px}.exercise-card .meta{gap:7px}.exercise-card .info .name{font-size:14px}.exercise-card .icon{width:46px;height:46px;padding:7px}.exercise-card .weight-row{flex-wrap:wrap}.exercise-detail .pose-labels{font-size:10px;}}
   .weight-trend{font-size:13px;font-weight:800;min-width:12px;}
   .weight-trend.up{color:var(--success);}
@@ -2969,6 +2975,25 @@ const PILOT_EXERCISE_MEDIA = {
   lb4:{src:'assets/exercises/pilot/08_barbell_hip_thrust.png',start:'upper back supported, bar across hips',end:'hips fully extended'},
   hla5:{src:'assets/exercises/pilot/09_step_calf_raise.png',start:'forefeet on step, heels lowered',end:'heels lifted high'},
 };
+let exerciseMediaModal;
+function openExerciseMediaModal(id){
+  const media=PILOT_EXERCISE_MEDIA[id]; if(!media) return;
+  if(!exerciseMediaModal){
+    exerciseMediaModal=document.createElement('div');
+    exerciseMediaModal.className='exercise-media-modal';
+    exerciseMediaModal.setAttribute('role','dialog'); exerciseMediaModal.setAttribute('aria-modal','true');
+    exerciseMediaModal.innerHTML='<div class="exercise-media-dialog"><button class="exercise-media-close" type="button" aria-label="Close">×</button><div class="exercise-media-content"></div></div>';
+    document.body.appendChild(exerciseMediaModal);
+    exerciseMediaModal.addEventListener('click',e=>{if(e.target===exerciseMediaModal) closeExerciseMediaModal();});
+    exerciseMediaModal.querySelector('.exercise-media-close').addEventListener('click',closeExerciseMediaModal);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape') closeExerciseMediaModal();});
+  }
+  const ex=DAYS[currentDay].exercises.find(x=>x.id===id)||Object.values(DAYS).flatMap(d=>d.exercises).find(x=>x.id===id);
+  const name=ex?escapeHtml(L2(ex.name)):'';
+  exerciseMediaModal.querySelector('.exercise-media-content').innerHTML=`<img src="${media.src}" alt="${t('exercise_image_alt')}: ${name}"><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p>`;
+  exerciseMediaModal.classList.add('open');
+}
+function closeExerciseMediaModal(){if(exerciseMediaModal) exerciseMediaModal.classList.remove('open');}
 function renderExercises(){
   const list = document.getElementById('exerciseList');
   list.innerHTML = '';
@@ -3013,13 +3038,14 @@ function renderExercises(){
         </div>
         <div class="done-tag">✓ ${t('completed_tag')}</div>
       </div>
-      ${media ? `<div class="exercise-detail" data-detail-id="${exId}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p></div>` : ''}
+      ${media ? `<div class="exercise-detail" data-detail-id="${exId}"><button class="exercise-media-btn" type="button" data-media-id="${exId}" aria-label="${t('exercise_view_motion')}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"></button><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p></div>` : ''}
       <div class="checkwrap">
         <input type="checkbox" data-id="${exId}" aria-label="${t('complete_exercise_aria')}: ${exName}" ${checkedState[ex.id]?'checked':''}>
       </div>`;
     list.appendChild(card);
   });
   list.querySelectorAll('.exercise-media-btn').forEach(btn=>btn.addEventListener('click', ()=>{
+    if(btn.querySelector('img')){ openExerciseMediaModal(btn.dataset.mediaId); return; }
     const card = btn.closest('.exercise-card');
     const open = card.classList.toggle('media-open');
     btn.setAttribute('aria-expanded', String(open));
