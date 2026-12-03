@@ -422,7 +422,15 @@ async function handleAiProxy(body, cors, env) {
     return new Response(JSON.stringify({ error:'email_verification_required', message:'Verify your email before using the AI Coach.' }), { status:403, headers:cors });
   }
   const messages = Array.isArray(body.messages) ? body.messages : [];
-  if (messages.length > MAX_MESSAGES || messages.some(m => !m || typeof m.content !== 'string' || m.content.length > MAX_MESSAGE_CHARS) || (typeof body.system === 'string' && body.system.length > MAX_SYSTEM_CHARS)) {
+  // Text turns use a character cap; food-photo turns legitimately contain an
+  // Anthropic image content array, so validate its serialized size instead of
+  // rejecting every image as "message_too_large".
+  const messageTooLarge = messages.some(m => {
+    if (!m || (typeof m.content !== 'string' && !Array.isArray(m.content))) return true;
+    if (typeof m.content === 'string') return m.content.length > MAX_MESSAGE_CHARS;
+    return JSON.stringify(m.content).length > 2_000_000;
+  });
+  if (messages.length > MAX_MESSAGES || messageTooLarge || (typeof body.system === 'string' && body.system.length > MAX_SYSTEM_CHARS)) {
     return new Response(JSON.stringify({error:'message_too_large', message:'Το μήνυμα είναι πολύ μεγάλο. Μείωσέ το και δοκίμασε ξανά.'}), {status:413, headers:cors});
   }
   const gotFreeOnboardingMessage = isOnboarding && await consumeOnboardingFreeAllowance(accessToken, user.uid).catch(() => false);
