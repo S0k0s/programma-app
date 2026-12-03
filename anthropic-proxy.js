@@ -449,6 +449,7 @@ async function handleAiProxy(body, cors, env) {
   }
 
   try {
+    const requestedMaxTokens = Math.min(Number(body.max_tokens) || 600, AI_MAX_TOKENS_CAP);
     const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -458,12 +459,13 @@ async function handleAiProxy(body, cors, env) {
       },
       body: JSON.stringify({
         model: AI_MODEL,
-        max_tokens: Math.min(Number(body.max_tokens) || 600, AI_MAX_TOKENS_CAP),
+        max_tokens: requestedMaxTokens,
         system: healthCitationSystemPrompt(body.system, body.phase),
         messages,
       }),
     });
     const data = await anthropicRes.json();
+    console.log('ai_request_result', JSON.stringify({ phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
     if (!anthropicRes.ok) {
       return new Response(JSON.stringify({ error:'anthropic_error', message:data.error && data.error.message ? data.error.message : 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', provider:data.error || data }), { status: anthropicRes.status, headers: { 'Content-Type': 'application/json', ...cors } });
     }
