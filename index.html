@@ -848,6 +848,19 @@
       </button>
     </div>
     <div class="targets" id="targetsGrid"></div>
+    <div class="profile-block nutrition-mode-card" id="nutritionModeCard">
+      <label><input type="radio" name="nutritionMode" value="auto" checked> Automatic targets</label>
+      <label><input type="radio" name="nutritionMode" value="manual"> Manual targets</label>
+      <div id="manualTargetsFields" class="hidden" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px">
+        <input id="manualKcal" type="number" min="1200" max="6000" placeholder="Calories">
+        <input id="manualProtein" type="number" min="0" max="400" placeholder="Protein g">
+        <input id="manualCarbs" type="number" min="0" max="800" placeholder="Carbs g">
+        <input id="manualFat" type="number" min="0" max="300" placeholder="Fat g">
+        <input id="manualWater" type="number" min="0" max="10" step="0.1" placeholder="Water L">
+        <button class="primary" type="button" id="saveManualTargets">Save targets</button>
+      </div>
+      <div id="manualTargetsWarning" class="prefill-note" role="status"></div>
+    </div>
     <p class="src-note"><span class="target-source-links"><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer">Mifflin–St Jeor [1]</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener noreferrer">ISSN [4]</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK208874/" target="_blank" rel="noopener noreferrer">IOM [6]</a><br></span><span data-i18n="src_note_targets">Targets are estimates from standard formulas, not medical advice.</span> <button type="button" class="linklike" data-open-sources data-i18n="src_link">See sources →</button></p>
     <div class="nutri-progress" id="nutriProgress"></div>
     <div class="mealgrid" id="mealGrid"></div>
@@ -2697,7 +2710,33 @@ function renderTargets(){
     <div class="t"><div class="v">${tg.protein}g</div><div class="l">${t('protein')}</div></div>
     <div class="t"><div class="v">${tg.fat}g</div><div class="l">${t('fat')}</div></div>
     <div class="t"><div class="v">${tg.carbs}g</div><div class="l">${t('carbs')}</div></div>`;
+  const mode = currentProfile && currentProfile.nutritionMode === 'manual' ? 'manual' : 'auto';
+  document.querySelectorAll('input[name="nutritionMode"]').forEach(r=>{ r.checked = r.value === mode; });
+  const fields = document.getElementById('manualTargetsFields');
+  if(fields){ fields.classList.toggle('hidden', mode !== 'manual'); fields.style.display = mode === 'manual' ? 'grid' : 'none'; }
+  if(mode === 'manual'){
+    [['manualKcal','kcal'],['manualProtein','protein'],['manualCarbs','carbs'],['manualFat','fat']].forEach(([id,key])=>{ const el=document.getElementById(id); if(el) el.value = tg[key] || ''; });
+    const water=document.getElementById('manualWater'); if(water) water.value = currentProfile.manualTargets && currentProfile.manualTargets.water || '';
+  }
 }
+
+document.querySelectorAll('input[name="nutritionMode"]').forEach(r=>r.addEventListener('change', async e=>{
+  if(!currentProfile) return;
+  currentProfile.nutritionMode = e.target.value;
+  if(e.target.value === 'auto') currentProfile.targets = computeTargets(currentProfile);
+  await storage.set('profile', JSON.stringify(currentProfile));
+  renderTargets(); renderNutritionProgress();
+}));
+document.getElementById('saveManualTargets')?.addEventListener('click', async ()=>{
+  if(!currentProfile) return;
+  const targets = { kcal:Number(manualKcal.value), protein:Number(manualProtein.value), carbs:Number(manualCarbs.value), fat:Number(manualFat.value) };
+  const valid = targets.kcal>=1200 && targets.kcal<=6000 && targets.protein>=0 && targets.protein<=400 && targets.carbs>=0 && targets.carbs<=800 && targets.fat>=0 && targets.fat<=300;
+  if(!valid){ manualTargetsWarning.textContent='Please enter valid target values.'; return; }
+  const macroKcal = targets.protein*4 + targets.carbs*4 + targets.fat*9;
+  manualTargetsWarning.textContent = Math.abs(macroKcal-targets.kcal)>150 ? `Warning: macros total about ${Math.round(macroKcal)} kcal.` : '';
+  currentProfile.nutritionMode='manual'; currentProfile.manualTargets={water:Number(manualWater.value)||null}; currentProfile.targets=targets;
+  await storage.set('profile', JSON.stringify(currentProfile)); renderTargets(); renderNutritionProgress();
+});
 
 // Three short, standing coaching reminders a real trainer wouldn't leave
 // out — warm-up, cardio (varies by goal), and periodic deload — shown once
