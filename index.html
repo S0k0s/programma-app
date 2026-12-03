@@ -259,6 +259,10 @@
   .exercise-media-dialog img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:12px;}
   .exercise-media-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.72);color:#fff;font-size:24px;line-height:1;cursor:pointer;z-index:1;}
   .exercise-media-dialog .pose-labels{margin-top:10px;}
+  .password-field{position:relative;display:flex;align-items:center;}
+  .password-field input{width:100%;padding-right:48px!important;}
+  .password-toggle{position:absolute;right:10px;border:0;background:transparent;color:var(--text-dim);font-size:20px;line-height:1;padding:6px;cursor:pointer;}
+  .password-toggle:focus{color:var(--accent);outline:2px solid var(--accent);outline-offset:2px;border-radius:6px;}
   @media(max-width:390px){.exercise-card{gap:8px}.exercise-card .meta{gap:7px}.exercise-card .info .name{font-size:14px}.exercise-card .icon{width:46px;height:46px;padding:7px}.exercise-card .weight-row{flex-wrap:wrap}.exercise-detail .pose-labels{font-size:10px;}}
   .weight-trend{font-size:13px;font-weight:800;min-width:12px;}
   .weight-trend.up{color:var(--success);}
@@ -572,7 +576,7 @@
       <form id="emailAuthForm" class="email-auth-form">
         <input type="text" id="registerFullName" class="register-only" data-i18n-placeholder="signin_fullname_placeholder" placeholder="Full name" autocomplete="name">
         <input type="email" id="emailAuthEmail" placeholder="Email" autocomplete="email" required>
-        <input type="password" id="emailAuthPassword" data-i18n-placeholder="signin_password_placeholder" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
+        <div class="password-field"><input type="password" id="emailAuthPassword" data-i18n-placeholder="signin_password_placeholder" placeholder="Password (at least 8 characters)" autocomplete="current-password" required><button class="password-toggle" type="button" data-password-target="emailAuthPassword" aria-label="Show password" aria-pressed="false">👁</button></div>
         <div id="pwHint" class="pw-hint register-only"></div>
         <div id="registerConsents" class="register-only auth-consent">
           <label style="display:flex;align-items:flex-start;gap:8px;">
@@ -613,7 +617,7 @@
     <h1 data-i18n="reset_title">Νέος κωδικός</h1>
     <p id="resetPasswordEmailLine" data-i18n="reset_subtitle">Επιβεβαίωση συνδέσμου…</p>
     <form id="resetPasswordForm" class="email-auth-form hidden">
-      <input type="password" id="resetPasswordNew" data-i18n-placeholder="signin_password_placeholder" placeholder="Κωδικός (τουλάχιστον 8 χαρακτήρες)" autocomplete="new-password" required>
+      <div class="password-field"><input type="password" id="resetPasswordNew" data-i18n-placeholder="signin_password_placeholder" placeholder="Κωδικός (τουλάχιστον 8 χαρακτήρες)" autocomplete="new-password" required><button class="password-toggle" type="button" data-password-target="resetPasswordNew" aria-label="Show password" aria-pressed="false">👁</button></div>
       <div class="email-auth-btns">
         <button class="primary" type="submit" id="resetPasswordSubmitBtn" data-i18n="reset_submit">Ορισμός νέου κωδικού</button>
       </div>
@@ -1819,6 +1823,12 @@ function updatePasswordHint(){
   el.textContent = t('pw_hint_' + AppCore.passwordAssessment(pw.value).level);
 }
 document.getElementById('emailAuthPassword').addEventListener('input', updatePasswordHint);
+document.querySelectorAll('.password-toggle').forEach(btn=>btn.addEventListener('click',()=>{
+  const input=document.getElementById(btn.dataset.passwordTarget); if(!input) return;
+  const visible=input.type==='text'; input.type=visible?'password':'text';
+  btn.setAttribute('aria-pressed',String(!visible)); btn.setAttribute('aria-label',visible?'Show password':'Hide password');
+  btn.textContent=visible?'◉':'◉';
+}));
 // An existing password account can also arrive at SIGN UP. Authenticate it
 // before validating new-account-only fields; never infer or manufacture consent.
 async function signInExistingAccount(email, password){
