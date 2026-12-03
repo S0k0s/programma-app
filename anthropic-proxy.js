@@ -28,7 +28,9 @@ const APP_URL = 'https://s0k0s.github.io/programma-app/';
 // client-controlled, so trusting a client-supplied model or max_tokens would
 // let anyone inflate the API bill far beyond what their message quota implies.
 const AI_MODEL = 'claude-haiku-4-5-20251001';
-const AI_MAX_TOKENS_CAP = 1000;
+// Full weekly revisions need more than the old 1000-token ceiling; Anthropic
+// otherwise returns stop_reason=max_tokens and truncates the update block.
+const AI_MAX_TOKENS_CAP = 4096;
 // Free tier gets zero ongoing daily messages — the only free AI use is the
 // bounded onboarding allowance below. Every regular AI Coach message needs
 // an active Pro subscription or a purchased credit; see checkAndConsumeQuota.

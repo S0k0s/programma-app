@@ -4075,6 +4075,7 @@ function buildCoachSystemPrompt(){
 {"trainingLocation":"home"}
 \`\`\`
 Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"muscle_gain"|"recomp"|"maintenance"), daysPerWeek (number 1-7), activityLevel ("sedentary"|"light"|"moderate"|"active"|"very_active"), experience ("beginner"|"intermediate"|"advanced"), weightKg, heightCm, age (numbers). Do not add this block for general questions (e.g. what to eat, progress, a simple exercise suggestion) — ONLY when they explicitly ask to change their program/profile, after you've already given the normal reply.`;
+    s += ' For a full-week reorganization request, output one weekly-update code block containing every changed day and concise rows {"id":"existingId","sets":3,"reps":"8-10","rest":90}; use only existing day keys and exercise IDs, omit rest days, and never claim the change was saved before the app confirms it.';
     if(dayList){
       s += ` Their current program has these training days (keys): ${dayList}. If they explicitly ask to change/replace/remove/add specific exercise(s) on a day (e.g. "I don't like squats, give me something else" or "add something for biceps on Upper A"), AFTER your normal reply add ONE code block like this:
 \`\`\`exercise-update
@@ -4102,6 +4103,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"trainingLocation":"home"}
 \`\`\`
 Έγκυρα πεδία και τιμές: trainingLocation ("gym"|"home"), goal ("fat_loss"|"muscle_gain"|"recomp"|"maintenance"), daysPerWeek (αριθμός 1-7), activityLevel ("sedentary"|"light"|"moderate"|"active"|"very_active"), experience ("beginner"|"intermediate"|"advanced"), weightKg, heightCm, age (αριθμοί). Μην βάλεις αυτό το block για γενικές ερωτήσεις (π.χ. τι να φάει, πρόοδος, μια απλή πρόταση άσκησης) — ΜΟΝΟ όταν ζητάει ρητά να αλλάξει το πρόγραμμα/προφίλ του, αφού πρώτα του έχεις δώσει την κανονική απάντηση.`;
+  s += ' Για ρητή αναδιοργάνωση ολόκληρης της εβδομάδας, χρησιμοποίησε ένα weekly-update code block με όλες τις αλλαγμένες ημέρες και σύντομες γραμμές {"id":"existingId","sets":3,"reps":"8-10","rest":90}; μόνο υπάρχοντα day keys/IDs, οι ημέρες ξεκούρασης παραλείπονται, και μην ισχυριστείς αποθήκευση χωρίς επιβεβαίωση.';
   if(dayList){
     s += ` Το τρέχον πρόγραμμά του έχει αυτές τις ημέρες προπόνησης (keys): ${dayList}. Αν ζητήσει ρητά να αλλάξεις/αντικαταστήσεις/αφαιρέσεις/προσθέσεις συγκεκριμένη(-ες) άσκηση(-εις) σε μια ημέρα (π.χ. "δεν μου αρέσει το squat, δώσε μου κάτι άλλο" ή "πρόσθεσέ μου κάτι για δικέφαλους στην Upper A"), ΜΕΤΑ την κανονική απάντησή σου πρόσθεσε σε νέα γραμμή ΕΝΑ code block ως εξής:
 \`\`\`exercise-update
@@ -4179,6 +4181,33 @@ async function applyExerciseUpdate(jsonText){
   applyProfile(currentProfile);
   if(appInitialized) refreshAppData();
   return L2(DAYS[obj.day].label);
+}
+
+// Atomically applies a complete weekly revision. Every day is validated
+// before any profile write, so truncated/invalid JSON can never partially
+// overwrite a user's program.
+async function applyWeeklyUpdate(jsonText){
+  const epoch = authEpoch;
+  let obj; try{ obj = JSON.parse(jsonText); }catch(e){ return false; }
+  if(!obj || !obj.days || typeof obj.days !== 'object') return false;
+  if(!currentProfile) currentProfile = defaultProfile();
+  const next = Object.assign({}, currentProfile, {customDays:Object.assign({}, currentProfile.customDays||{})});
+  for(const [day, rows] of Object.entries(obj.days)){
+    if(!DAYS[day] || !Array.isArray(rows) || !rows.length) return false;
+    const changes = rows.map(r=>{
+      const old = DAYS[day].exercises.find(e=>e.id===r.id) || {};
+      return {exercise:Object.assign({}, old, r, {id:r.id || old.id, name:r.name || old.name, cat:r.cat || old.cat})};
+    });
+    const sanitized = sanitizeExerciseChanges([], changes);
+    if(!sanitized.changed) return false;
+    const repaired = AppCore.repairSession(sanitized.list, {dayKey:day, experience:currentProfile.experience, trainingLocation:currentProfile.trainingLocation});
+    if(!repaired.exercises.length) return false;
+    next.customDays[day] = repaired.exercises;
+  }
+  try{ await storage.set('profile', JSON.stringify(next)); }catch(e){ return false; }
+  if(authEpoch !== epoch) return false;
+  currentProfile = next; applyProfile(next); if(appInitialized) refreshAppData();
+  return true;
 }
 
 // Pure: merges AI-proposed target/meal-option overrides onto existing
@@ -4290,6 +4319,7 @@ function aiStripUpdateBlocks(text){
   return String(text||'')
     .replace(/```profile-update[\s\S]*?```/g,'')
     .replace(/```exercise-update[\s\S]*?```/g,'')
+    .replace(/```weekly-update[\s\S]*?```/g,'')
     .replace(/```nutrition-update[\s\S]*?```/g,'')
     .trim();
 }
@@ -4431,7 +4461,7 @@ async function askAI(question){
     const response = await fetch(WORKER_URL, {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ idToken, phase:'coach', max_tokens:800, system: sys, messages: messagesToSend })
+      body: JSON.stringify({ idToken, phase:'coach', max_tokens:3200, system: sys, messages: messagesToSend })
     });
     const data = await response.json();
     if(authEpoch !== epochAtStart) return; // signed-in account changed while waiting — don't save/show this reply against the wrong account
@@ -4445,6 +4475,7 @@ async function askAI(question){
     lastAiQuota = { tier: data.tier, limit: data.limit, remaining: data.remaining, viaCredit: data.viaCredit, creditsRemaining: data.creditsRemaining };
     renderAiQuotaHint();
     const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n') || t('ai_no_reply');
+    if(data.stop_reason === 'max_tokens') throw new Error('Η απάντηση διακόπηκε πριν ολοκληρωθεί. Δεν εφαρμόστηκε καμία αλλαγή· δοκίμασε ξανά με πιο σύντομη περιγραφή.');
     loadingEl.remove();
     aiMessages.push({role:'assistant', content:text});
     await saveAiChatHistory();
@@ -4452,16 +4483,22 @@ async function askAI(question){
     appendAiBubble('assistant', aiStripUpdateBlocks(text), true);
 
     const profileMatch = text.match(/```profile-update\s*([\s\S]*?)```/);
-    const exerciseMatch = text.match(/```exercise-update\s*([\s\S]*?)```/);
+    const exerciseMatches = [...text.matchAll(/```exercise-update\s*([\s\S]*?)```/g)].map(m=>m[1]);
     if(profileMatch){
       const applied = await applyProfileUpdate(profileMatch[1]);
       if(authEpoch !== epochAtStart) return;
       if(applied) appendAiBubble('assistant', t('ai_program_updated', {split: L(SPLIT_LABELS, currentProfile.splitKey)}));
     }
-    if(exerciseMatch){
-      const dayLabel = await applyExerciseUpdate(exerciseMatch[1]);
+    for(const block of exerciseMatches){
+      const dayLabel = await applyExerciseUpdate(block);
       if(authEpoch !== epochAtStart) return;
       if(dayLabel) appendAiBubble('assistant', t('ai_exercises_updated', {day: dayLabel}));
+    }
+    const weeklyMatch = text.match(/```weekly-update\s*([\s\S]*?)```/);
+    if(weeklyMatch){
+      const applied = await applyWeeklyUpdate(weeklyMatch[1]);
+      if(authEpoch !== epochAtStart) return;
+      if(applied) appendAiBubble('assistant', t('ai_program_updated', {split: L(SPLIT_LABELS, currentProfile.splitKey)}));
     }
     const nutritionMatch = text.match(/```nutrition-update\s*([\s\S]*?)```/);
     if(nutritionMatch){
