@@ -2643,7 +2643,8 @@ function migrateProfile(profile){
 }
 
 function applyProfile(profile){
-  currentProfile = profile;
+  currentProfile = AppCore.migrateWorkoutSequence(profile);
+  profile = currentProfile;
   const base = TEMPLATES[profile.splitKey] || TEMPLATES.gym_upperLower4;
   // Merge in any per-user exercise overrides the AI Coach applied (see
   // applyExerciseUpdate) without mutating the shared TEMPLATES object. A day
@@ -2653,10 +2654,14 @@ function applyProfile(profile){
   // identical program. Custom (AI-picked) days are left as-is — those were
   // already chosen deliberately for this person in a real conversation.
   DAYS = {};
-  Object.keys(base).forEach(key=>{
-    const custom = profile.customDays && profile.customDays[key];
+  const sourceDays = Array.isArray(profile.workoutSequence) && profile.workoutSequence.length
+    ? Object.fromEntries(profile.workoutSequence.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0)).map((w,i)=>[w.workoutId || `workout${i+1}`, {label:w.workoutName || `Workout ${i+1}`, sub:w.isOptional?'Optional':'', exercises:w.exercises||[]}]))
+    : base;
+  Object.keys(sourceDays).forEach(key=>{
+    const source = sourceDays[key];
+    const custom = profile.workoutSequence ? source.exercises : (profile.customDays && profile.customDays[key]);
     const customRepaired = custom ? AppCore.repairSession(custom, { dayKey: key, experience: profile.experience, trainingLocation: profile.trainingLocation }).exercises : null;
-    DAYS[key] = customRepaired ? { label: base[key].label, sub: base[key].sub, exercises: customRepaired } : personalizeDay(base[key], profile, key);
+    DAYS[key] = customRepaired ? { label: source.label, sub: source.sub, exercises: customRepaired } : personalizeDay(source, profile, key);
   });
   currentDay = Object.keys(DAYS)[0];
   buildDayPicker();

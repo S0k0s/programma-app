@@ -415,7 +415,7 @@ test('streaks count through yesterday and weekly progress is Monday to Sunday', 
   assert.equal(AppCore.shouldPromptForReview(4, '2026-10-01', '2026-10-20'), false);
 });
 
-test('plan repair caps sessions and drops chest-plus-legs on a push day', () => {
+test('plan repair preserves requested sessions and reports pairing warnings', () => {
   const repaired = AppCore.repairSession([
     { id: 'a', cat: 'chest', sets: 8, rest: 30 },
     { id: 'b', cat: 'legs', sets: 3, rest: 120 },
@@ -425,16 +425,17 @@ test('plan repair caps sessions and drops chest-plus-legs on a push day', () => 
     { id: 'f', cat: 'chest', sets: 3, rest: 90 },
     { id: 'g', cat: 'back', sets: 3, rest: 90 }
   ], { dayKey: 'push1', experience: 'intermediate', trainingLocation: 'gym' });
-  assert.ok(repaired.exercises.length <= 5);
-  assert.ok(repaired.exercises.every(ex => ex.cat !== 'legs' && ex.cat !== 'back'));
-  assert.ok(repaired.issues.includes('chest_and_legs') || repaired.issues.includes('forbidden_pairing'));
+  assert.equal(repaired.exercises.length, 7);
+  assert.ok(repaired.exercises.some(ex => ex.cat === 'legs'));
+  assert.ok(repaired.exercises.some(ex => ex.cat === 'back'));
+  assert.ok(repaired.issues.includes('chest_and_legs_warning'));
   assert.ok(repaired.exercises[0].sets <= 5);
   assert.ok(repaired.exercises[0].rest >= 90);
   const home = AppCore.repairSession([
     { id: '1', cat: 'chest' }, { id: '2', cat: 'back' }, { id: '3', cat: 'legs' },
     { id: '4', cat: 'core' }, { id: '5', cat: 'shoulders' }, { id: '6', cat: 'arms' }
   ], { dayKey: 'fullBody1', experience: 'beginner', trainingLocation: 'home' });
-  assert.ok(home.exercises.length <= 4);
+  assert.equal(home.exercises.length, 6);
   assert.equal(home.exercises[0].cat, 'legs');
 });
 
