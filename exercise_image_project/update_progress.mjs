@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const root=decodeURIComponent(new URL('../',import.meta.url).pathname);
+const index=fs.readFileSync(root+'index.html','utf8');
+const block=index.match(/const PILOT_EXERCISE_MEDIA = \{([\s\S]*?)\n\};/);
+const mapped=(block?.[1].match(/^\s{2}[a-z0-9]+:/gm)||[]).length;
+const total=48, pct=Math.round(mapped/total*100);
+const file=decodeURIComponent(new URL('./progress.html',import.meta.url).pathname);
+let html=fs.readFileSync(file,'utf8').replace(/const mapped=\d+,total=48;/,`const mapped=${mapped},total=48;`);
+fs.writeFileSync(file,html);
+console.log(`${mapped}/${total} (${pct}%)`);
