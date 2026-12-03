@@ -9,4 +9,5 @@ rm -rf www && mkdir -p www/lib
 cp ../index.html ../firebase-config.js ../favicon.svg ../manifest.json ../sw.js www/
 cp ../lib/app-core.js www/lib/
 cp -R ../icons www/icons
+mkdir -p www/assets && cp -R ../assets/exercises www/assets/
 npx cap sync ios
