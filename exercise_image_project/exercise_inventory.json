@@ -1,0 +1,1218 @@
+{
+  "generated_at": "2026-12-03T11:55:23.994Z",
+  "catalog_count": 49,
+  "fixed_exercise_count": 48,
+  "notes": [
+    "The app currently stores exercise metadata inline in index.html, not Firestore.",
+    "No exercise photographs or GIFs are referenced by the catalog; current visuals are inline SVG icons.",
+    "Muscle mapping and anatomical poses require review by a qualified trainer/anatomist before publication."
+  ],
+  "exercises": [
+    {
+      "id": "ua1",
+      "name_en": "Flat barbell bench press",
+      "name_el": "Πάγκος με μπάρα (flat bench press)",
+      "main_muscle_group": "chest",
+      "main_muscles": [
+        "pectoralis major"
+      ],
+      "secondary_muscles": [
+        "anterior deltoid",
+        "triceps brachii"
+      ],
+      "equipment": "barbell",
+      "starting_position": "feet planted, eyes under bar",
+      "ending_position": "bar touches lower chest",
+      "execution_instructions": "Retract shoulder blades; lower with control; press without losing foot contact.",
+      "proposed_filename": "ua1-flat-barbell-bench-press.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "horizontal_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ua2",
+      "name_en": "Dumbbell row",
+      "name_el": "Κωπηλατική με αλτήρα (dumbbell row)",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "latissimus dorsi"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "dumbbell",
+      "starting_position": "hinge with one hand supported",
+      "ending_position": "elbow reaches beside torso",
+      "execution_instructions": "Keep spine neutral; pull elbow toward hip; avoid trunk rotation.",
+      "proposed_filename": "ua2-dumbbell-row.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "row",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ua3",
+      "name_en": "Lat pulldown",
+      "name_el": "Lat pulldown / έλξεις λαβής",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "latissimus dorsi"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "cable machine",
+      "starting_position": "seated with thighs secured",
+      "ending_position": "bar reaches upper chest",
+      "execution_instructions": "Depress shoulders; pull elbows down; do not swing.",
+      "proposed_filename": "ua3-lat-pulldown.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "vertical_pull",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ua4",
+      "name_en": "Dumbbell shoulder press",
+      "name_el": "Ωθήσεις ώμων με αλτήρες (shoulder press)",
+      "main_muscle_group": "shoulders",
+      "main_muscles": [
+        "deltoid"
+      ],
+      "secondary_muscles": [
+        "triceps brachii",
+        "upper trapezius",
+        "serratus anterior"
+      ],
+      "equipment": "dumbbells",
+      "starting_position": "seated or standing, weights at shoulders",
+      "ending_position": "arms extended overhead",
+      "execution_instructions": "Brace ribs down; press vertically; control the descent.",
+      "proposed_filename": "ua4-dumbbell-shoulder-press.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "overhead_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ua5",
+      "name_en": "Cable triceps pushdown",
+      "name_el": "Τρικέφαλος στο cable (pushdown)",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "triceps brachii"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "cable machine",
+      "starting_position": "standing facing cable, elbows tucked",
+      "ending_position": "handles beside thighs",
+      "execution_instructions": "Keep upper arms still; extend elbows fully without shrugging.",
+      "proposed_filename": "ua5-cable-triceps-pushdown.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ua6",
+      "name_en": "Barbell curl",
+      "name_el": "Δικέφαλος με μπάρα (barbell curl)",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "biceps brachii"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "barbell",
+      "starting_position": "standing, bar at thighs",
+      "ending_position": "bar near shoulders",
+      "execution_instructions": "Keep elbows close; curl without leaning or swinging.",
+      "proposed_filename": "ua6-barbell-curl.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "curl",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la1",
+      "name_en": "Barbell squat",
+      "name_el": "Squat με μπάρα",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "barbell",
+      "starting_position": "bar across upper back, feet shoulder-width",
+      "ending_position": "hips and knees extended",
+      "execution_instructions": "Brace; sit between hips; keep knees tracking toes and spine neutral.",
+      "proposed_filename": "la1-barbell-squat.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "squat_pattern",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la2",
+      "name_en": "Romanian deadlift",
+      "name_el": "Romanian deadlift με μπάρα",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "barbell",
+      "starting_position": "standing with bar at thighs",
+      "ending_position": "hips extended, bar at thighs",
+      "execution_instructions": "Hinge with soft knees; keep bar close; stop when hamstrings limit position.",
+      "proposed_filename": "la2-romanian-deadlift.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la3",
+      "name_en": "Leg press (machine)",
+      "name_el": "Leg press (μηχάνημα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "leg press machine",
+      "starting_position": "back supported, feet on platform",
+      "ending_position": "knees and hips extended",
+      "execution_instructions": "Lower under control; keep pelvis against pad; do not lock knees forcefully.",
+      "proposed_filename": "la3-leg-press-machine.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la4",
+      "name_en": "Leg curl (machine)",
+      "name_el": "Leg curl (μηχάνημα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "leg curl machine",
+      "starting_position": "prone or seated, pad above ankles",
+      "ending_position": "heels drawn toward glutes",
+      "execution_instructions": "Keep hips down; curl smoothly; control return.",
+      "proposed_filename": "la4-leg-curl-machine.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la5",
+      "name_en": "Calf raises",
+      "name_el": "Γάμπες (calf raises)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "gastrocnemius"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "calf machine/bodyweight",
+      "starting_position": "forefoot on platform, heels lowered",
+      "ending_position": "heels elevated",
+      "execution_instructions": "Use full ankle range; pause at top; avoid bouncing.",
+      "proposed_filename": "la5-calf-raises.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "calf_raise",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "la6",
+      "name_en": "Core: plank + hanging leg raise",
+      "name_el": "Κοιλιακοί: plank + hanging leg raise",
+      "main_muscle_group": "core",
+      "main_muscles": [
+        "rectus abdominis"
+      ],
+      "secondary_muscles": [
+        "internal/external obliques",
+        "hip flexors",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight/cable/bar",
+      "starting_position": "brace in plank or hang",
+      "ending_position": "trunk controlled through range",
+      "execution_instructions": "Keep ribs and pelvis controlled; move without swinging or lumbar overextension.",
+      "proposed_filename": "la6-core-plank-hanging-leg-raise.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "core_combo",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub1",
+      "name_en": "Pull-ups (assisted if needed)",
+      "name_el": "Έλξεις στη μπάρα (pull-ups / assisted)",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "latissimus dorsi"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "pull-up bar",
+      "starting_position": "hang with hands just outside shoulders",
+      "ending_position": "chin above bar or assisted top position",
+      "execution_instructions": "Start from active shoulders; pull chest toward bar; control the lower.",
+      "proposed_filename": "ub1-pull-ups-assisted-if-needed.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "vertical_pull",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub2",
+      "name_en": "Dumbbell bench press",
+      "name_el": "Ωθήσεις πάγκου με αλτήρες (DB press)",
+      "main_muscle_group": "chest",
+      "main_muscles": [
+        "pectoralis major"
+      ],
+      "secondary_muscles": [
+        "anterior deltoid",
+        "triceps brachii"
+      ],
+      "equipment": "dumbbells/bench",
+      "starting_position": "supine, dumbbells over chest",
+      "ending_position": "weights lowered and pressed",
+      "execution_instructions": "Keep wrists stacked; lower with elbows slightly tucked; press evenly.",
+      "proposed_filename": "ub2-dumbbell-bench-press.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "horizontal_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub3",
+      "name_en": "Seated cable row (machine)",
+      "name_el": "Seated cable row (μηχάνημα)",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "middle trapezius"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "cable machine",
+      "starting_position": "seated, spine tall, handle at arms length",
+      "ending_position": "handle reaches torso",
+      "execution_instructions": "Pull elbows back; avoid rocking; squeeze shoulder blades.",
+      "proposed_filename": "ub3-seated-cable-row-machine.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "row",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub4",
+      "name_en": "Lateral raises",
+      "name_el": "Lateral raises (πλάγιες ανυψώσεις)",
+      "main_muscle_group": "shoulders",
+      "main_muscles": [
+        "lateral deltoid"
+      ],
+      "secondary_muscles": [
+        "triceps brachii",
+        "upper trapezius",
+        "serratus anterior"
+      ],
+      "equipment": "dumbbells",
+      "starting_position": "standing, weights by sides",
+      "ending_position": "arms near shoulder height",
+      "execution_instructions": "Raise in scapular plane with soft elbows; stop before shrugging.",
+      "proposed_filename": "ub4-lateral-raises.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub5",
+      "name_en": "Alternating dumbbell curl",
+      "name_el": "Δικέφαλος με αλτήρες εναλλάξ",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "biceps brachii"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "dumbbells",
+      "starting_position": "standing, arms by sides",
+      "ending_position": "one dumbbell near shoulder",
+      "execution_instructions": "Alternate without torso sway; keep elbow under wrist.",
+      "proposed_filename": "ub5-alternating-dumbbell-curl.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "curl",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "ub6",
+      "name_en": "Triceps skull crushers",
+      "name_el": "Τρικέφαλος skull crushers",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "triceps brachii"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "barbell/bench",
+      "starting_position": "supine, bar above face/chest",
+      "ending_position": "bar lowered toward forehead then extended",
+      "execution_instructions": "Keep elbows pointed up; move only at elbows; use safe load.",
+      "proposed_filename": "ub6-triceps-skull-crushers.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb1",
+      "name_en": "Deadlift (conventional / sumo)",
+      "name_el": "Deadlift (συμβατικό / sumo)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "gluteus maximus"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "barbell",
+      "starting_position": "bar over midfoot, hinge setup",
+      "ending_position": "hips and knees extended",
+      "execution_instructions": "Brace before lifting; push floor away; keep bar close and spine neutral.",
+      "proposed_filename": "lb1-deadlift-conventional-sumo.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb2",
+      "name_en": "Bulgarian split squat (dumbbells)",
+      "name_el": "Bulgarian split squat με αλτήρες",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "dumbbells/bench",
+      "starting_position": "rear foot supported, front foot stable",
+      "ending_position": "front knee and hip extended",
+      "execution_instructions": "Descend vertically; keep front knee aligned; use support as needed.",
+      "proposed_filename": "lb2-bulgarian-split-squat-dumbbells.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "split_squat",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb3",
+      "name_en": "Leg extension (machine)",
+      "name_el": "Leg extension (μηχάνημα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "leg extension machine",
+      "starting_position": "seated with shin pad above ankle",
+      "ending_position": "knees extended",
+      "execution_instructions": "Align knee with machine pivot; extend smoothly; control down.",
+      "proposed_filename": "lb3-leg-extension-machine.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb4",
+      "name_en": "Hip thrust",
+      "name_el": "Hip thrust",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "gluteus maximus"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "barbell/bench",
+      "starting_position": "upper back supported, feet planted",
+      "ending_position": "hips fully extended",
+      "execution_instructions": "Tuck chin; drive through heels; avoid hyperextending the back.",
+      "proposed_filename": "lb4-hip-thrust.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb5",
+      "name_en": "Standing calf raise (machine)",
+      "name_el": "Γάμπες όρθιες (μηχάνημα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "gastrocnemius"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "calf machine",
+      "starting_position": "standing with shoulders under pads",
+      "ending_position": "heels elevated",
+      "execution_instructions": "Keep knees softly unlocked; pause at stretch and contraction.",
+      "proposed_filename": "lb5-standing-calf-raise-machine.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "calf_raise",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "lb6",
+      "name_en": "Core: cable crunch + obliques",
+      "name_el": "Κοιλιακοί: cable crunch + πλάγιοι",
+      "main_muscle_group": "core",
+      "main_muscles": [
+        "rectus abdominis"
+      ],
+      "secondary_muscles": [
+        "internal/external obliques",
+        "hip flexors",
+        "erector spinae"
+      ],
+      "equipment": "cable/bodyweight",
+      "starting_position": "kneeling cable or side plank setup",
+      "ending_position": "trunk flexed or held aligned",
+      "execution_instructions": "Move through the trunk, not the hips; breathe and brace.",
+      "proposed_filename": "lb6-core-cable-crunch-obliques.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "core_combo",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua1",
+      "name_en": "Push-ups",
+      "name_el": "Πιέσεις εδάφους (push-ups)",
+      "main_muscle_group": "chest",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "anterior deltoid",
+        "triceps brachii"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua1-push-ups.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "horizontal_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua2",
+      "name_en": "Resistance band row",
+      "name_el": "Κωπηλατική με λάστιχο αντίστασης (band row)",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "resistance band",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua2-resistance-band-row.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "row",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua3",
+      "name_en": "Park bar pull-ups",
+      "name_el": "Έλξεις σε μπάρα πάρκου (park bar pull-ups)",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "park pull-up bar",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua3-park-bar-pull-ups.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "vertical_pull",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua4",
+      "name_en": "Pike push-ups (shoulder press)",
+      "name_el": "Pike push-ups (ώθηση ώμων)",
+      "main_muscle_group": "shoulders",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "triceps brachii",
+        "upper trapezius",
+        "serratus anterior"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua4-pike-push-ups-shoulder-press.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "overhead_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua5",
+      "name_en": "Bench/chair dips (triceps)",
+      "name_el": "Dips σε πάγκο/καρέκλα (τρικέφαλος)",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "chair/bench",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua5-bench-chair-dips-triceps.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hua6",
+      "name_en": "Band or water-bottle curl",
+      "name_el": "Curl με λάστιχο ή μπουκάλια νερού",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "band/water bottles",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hua6-band-or-water-bottle-curl.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "curl",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla1",
+      "name_en": "Bodyweight squats",
+      "name_el": "Καθίσματα σωματικού βάρους (squats)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla1-bodyweight-squats.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "squat_pattern",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla2",
+      "name_en": "Glute bridge",
+      "name_el": "Ισχιακή γέφυρα (glute bridge)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla2-glute-bridge.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla3",
+      "name_en": "Bulgarian split squat (rear foot on chair)",
+      "name_el": "Bulgarian split squat (πόδι πάνω σε καρέκλα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "chair/bench",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla3-bulgarian-split-squat-rear-foot-on-chair.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "split_squat",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla4",
+      "name_en": "Reverse lunges",
+      "name_el": "Reverse lunges (πισώβημα)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla4-reverse-lunges.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla5",
+      "name_en": "Calf raises on a step",
+      "name_el": "Γάμπες σε σκαλοπάτι (calf raises)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "step",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla5-calf-raises-on-a-step.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "calf_raise",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hla6",
+      "name_en": "Plank + mountain climbers",
+      "name_el": "Plank + mountain climbers",
+      "main_muscle_group": "core",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "internal/external obliques",
+        "hip flexors",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hla6-plank-mountain-climbers.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "core_combo",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub1",
+      "name_en": "Wide-grip park bar pull-ups",
+      "name_el": "Έλξεις πλατιά λαβή σε μπάρα πάρκου",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "park pull-up bar",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub1-wide-grip-park-bar-pull-ups.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "vertical_pull",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub2",
+      "name_en": "Incline push-ups (hands on bench)",
+      "name_el": "Incline push-ups (χέρια σε πάγκο)",
+      "main_muscle_group": "chest",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "anterior deltoid",
+        "triceps brachii"
+      ],
+      "equipment": "bench",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub2-incline-push-ups-hands-on-bench.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "horizontal_press",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub3",
+      "name_en": "Standing band row",
+      "name_el": "Κωπηλατική όρθια με λάστιχο",
+      "main_muscle_group": "back",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "posterior deltoid",
+        "biceps brachii",
+        "erector spinae"
+      ],
+      "equipment": "resistance band",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub3-standing-band-row.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "row",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub4",
+      "name_en": "Lateral raises with band",
+      "name_el": "Πλάγιες ανυψώσεις με λάστιχο",
+      "main_muscle_group": "shoulders",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "triceps brachii",
+        "upper trapezius",
+        "serratus anterior"
+      ],
+      "equipment": "resistance band",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub4-lateral-raises-with-band.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub5",
+      "name_en": "Alternating band curl",
+      "name_el": "Curl εναλλάξ με λάστιχο",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "resistance band",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub5-alternating-band-curl.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "curl",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hub6",
+      "name_en": "Chair dips (triceps)",
+      "name_el": "Dips σε καρέκλα (τρικέφαλος)",
+      "main_muscle_group": "arms",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "forearm flexors/extensors",
+        "shoulder stabilizers"
+      ],
+      "equipment": "chair",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hub6-chair-dips-triceps.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb1",
+      "name_en": "Bodyweight single-leg RDL",
+      "name_el": "Single-leg RDL σωματικού βάρους",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb1-bodyweight-single-leg-rdl.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb2",
+      "name_en": "Jump squats (plyometric)",
+      "name_el": "Jump squats (πλειομετρικά)",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb2-jump-squats-plyometric.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb3",
+      "name_en": "Wall sit",
+      "name_el": "Wall sit",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "wall",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb3-wall-sit.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb4",
+      "name_en": "Hip thrust with weighted backpack",
+      "name_el": "Hip thrust με σακίδιο βάρους",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "weighted backpack",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb4-hip-thrust-with-weighted-backpack.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": null,
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb5",
+      "name_en": "Single-leg calf raise",
+      "name_el": "Γάμπες με ένα πόδι",
+      "main_muscle_group": "legs",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "calves",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb5-single-leg-calf-raise.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "calf_raise",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "hlb6",
+      "name_en": "Bicycle crunches + side plank",
+      "name_el": "Bicycle crunches + πλάγια πλανκ",
+      "main_muscle_group": "core",
+      "main_muscles": [
+        "primary muscles require verification"
+      ],
+      "secondary_muscles": [
+        "internal/external obliques",
+        "hip flexors",
+        "erector spinae"
+      ],
+      "equipment": "bodyweight",
+      "starting_position": "neutral setup appropriate to the movement",
+      "ending_position": "controlled end position",
+      "execution_instructions": "Use controlled range of motion and stop if pain occurs.",
+      "proposed_filename": "hlb6-bicycle-crunches-side-plank.png",
+      "existing_image": null,
+      "existing_image_type": "inline SVG icon in index.html (not a standalone image)",
+      "duplicate_group": "core_combo",
+      "image_creation_status": "new anatomical image required",
+      "anatomy_verification": "required before publication",
+      "source": "original app catalog"
+    },
+    {
+      "id": "custom_*",
+      "name_en": "AI-generated custom exercise",
+      "name_el": "Άσκηση που δημιουργείται δυναμικά από τον AI Coach",
+      "main_muscle_group": "dynamic",
+      "main_muscles": [],
+      "secondary_muscles": [],
+      "equipment": "varies",
+      "starting_position": "requires AI/user detail",
+      "ending_position": "requires AI/user detail",
+      "execution_instructions": "must be supplied and reviewed per generated exercise",
+      "proposed_filename": "custom-{slug}.png",
+      "existing_image": "FALLBACK_ICON only",
+      "existing_image_type": "generic SVG fallback",
+      "image_creation_status": "not generated; dynamic catalog entry",
+      "anatomy_verification": "required per generated exercise",
+      "source": "AI exercise-update block"
+    }
+  ]
+}
