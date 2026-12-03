@@ -244,6 +244,16 @@
   .exercise-card .weight-row input{width:64px;background:var(--surface2);border:1px solid var(--line);color:var(--text);
     border-radius:8px;padding:4px 6px;font-size:16px;font-variant-numeric:tabular-nums;}
   .exercise-card .weight-row input:focus{outline:none;border-color:var(--lime);}
+  .exercise-card .exercise-media-btn{margin-top:8px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--text-dim);font-size:11px;font-weight:700;cursor:pointer;}
+  .exercise-card .exercise-media-btn:hover,.exercise-card .exercise-media-btn:focus{color:var(--accent);border-color:var(--accent);}
+  .exercise-detail{display:none;flex-basis:100%;margin-top:8px;padding-top:10px;border-top:1px solid var(--line);}
+  .exercise-card.media-open{flex-wrap:wrap;}
+  .exercise-card.media-open .exercise-detail{display:block;}
+  .exercise-detail img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;}
+  .exercise-detail .pose-labels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:11px;color:var(--text-dim);}
+  .exercise-detail .pose-labels span{padding:7px 8px;border:1px solid var(--line);border-radius:8px;}
+  .exercise-detail .draft-note{margin:8px 0 0;font-size:11px;color:var(--amber);line-height:1.35;}
+  @media(max-width:390px){.exercise-card{gap:8px}.exercise-card .meta{gap:7px}.exercise-card .info .name{font-size:14px}.exercise-card .icon{width:46px;height:46px;padding:7px}.exercise-card .weight-row{flex-wrap:wrap}.exercise-detail .pose-labels{font-size:10px;}}
   .weight-trend{font-size:13px;font-weight:800;min-width:12px;}
   .weight-trend.up{color:var(--success);}
   .weight-trend.down{color:var(--danger);}
@@ -1233,7 +1243,7 @@ const I18N = {
     dash_ai_preview_text:'Χρειάζεσαι ιδέα για το επόμενο γεύμα ή έλεγχο προόδου;', dash_ask_coach:'Ρώτα τον Coach',
     dash_view_history:'Δες την πρόοδό σου →', more_suffix:'ακόμα',
     nav_home:'Αρχική', nav_training:'Προπόνηση', nav_nutrition:'Διατροφή',
-    training_finish:'Ολοκλήρωση προπόνησης', training_logged:'Καταγράφηκε ✓', training_saved_offline:'Αποθηκεύτηκε στη συσκευή · θα συγχρονιστεί',
+    training_finish:'Ολοκλήρωση προπόνησης', training_logged:'Καταγράφηκε ✓', training_saved_offline:'Αποθηκεύτηκε στη συσκευή · θα συγχρονιστεί', exercise_view_motion:'Δες κίνηση', exercise_hide_motion:'Κλείσε εικόνα', exercise_start:'Αρχική θέση', exercise_end:'Τελική θέση', exercise_draft_note:'Πιλοτική εικόνα — απαιτεί έγκριση προπονητή.', exercise_image_alt:'Ανατομική απεικόνιση άσκησης',
     rest_label:'Διάλειμμα', completed_tag:'Ολοκληρώθηκε', complete_exercise_aria:'Ολοκλήρωση', weight_label:'Κιλά',
     weight_prev_month_avg:'μ.ό. προηγ. μήνα: {avg}kg',
     tips_title:'Συμβουλές προπόνησης',
@@ -1380,7 +1390,7 @@ const I18N = {
     dash_ai_preview_text:'Need an idea for your next meal, or a progress check?', dash_ask_coach:'Ask the Coach',
     dash_view_history:'See your progress →', more_suffix:'more',
     nav_home:'Home', nav_training:'Training', nav_nutrition:'Nutrition',
-    training_finish:'Finish workout', training_logged:'Logged ✓', training_saved_offline:'Saved on device · will sync',
+    training_finish:'Finish workout', training_logged:'Logged ✓', training_saved_offline:'Saved on device · will sync', exercise_view_motion:'See movement', exercise_hide_motion:'Hide image', exercise_start:'Start position', exercise_end:'End position', exercise_draft_note:'Pilot image — trainer approval required.', exercise_image_alt:'Anatomical exercise illustration',
     rest_label:'Rest', completed_tag:'Completed', complete_exercise_aria:'Complete', weight_label:'Weight',
     weight_prev_month_avg:'last month avg: {avg}kg',
     tips_title:'Training tips',
@@ -2946,6 +2956,19 @@ async function loadTodayWorkout(){
   renderDashboard();
 }
 
+// Approved-by-source pilot assets only. Composite legacy records and dynamic
+// custom_* exercises intentionally stay on the existing SVG fallback.
+const PILOT_EXERCISE_MEDIA = {
+  ua1:{src:'assets/exercises/pilot/01_flat_barbell_bench_press.png',start:'supine on the bench, bar above mid-chest',end:'bar touches lower-to-mid chest'},
+  ua2:{src:'assets/exercises/pilot/02_one_arm_dumbbell_row.png',start:'hip hinge, dumbbell hanging below shoulder',end:'elbow drawn toward hip'},
+  ua4:{src:'assets/exercises/pilot/03_seated_dumbbell_shoulder_press.png',start:'seated, dumbbells beside shoulders',end:'dumbbells pressed overhead'},
+  ua5:{src:'assets/exercises/pilot/04_cable_triceps_pushdown.png',start:'elbows tucked, hands near lower chest',end:'elbows extended beside thighs'},
+  ua6:{src:'assets/exercises/pilot/05_barbell_curl.png',start:'bar at thighs, elbows near sides',end:'bar raised toward lower chest'},
+  la1:{src:'assets/exercises/pilot/06_barbell_back_squat.png',start:'bar across upper back, standing',end:'controlled squat bottom'},
+  la2:{src:'assets/exercises/pilot/07_barbell_romanian_deadlift.png',start:'bar against thighs, knees soft',end:'hip hinge with bar close to legs'},
+  lb4:{src:'assets/exercises/pilot/08_barbell_hip_thrust.png',start:'upper back supported, bar across hips',end:'hips fully extended'},
+  hla5:{src:'assets/exercises/pilot/09_step_calf_raise.png',start:'forefeet on step, heels lowered',end:'heels lifted high'},
+};
 function renderExercises(){
   const list = document.getElementById('exerciseList');
   list.innerHTML = '';
@@ -2965,10 +2988,12 @@ function renderExercises(){
     const exId = escapeHtml(ex.id);
     const savedWeight = exerciseWeights[ex.id];
     const prevAvg = monthlyAverage(ex.id, prevMonthKey());
+    const media = PILOT_EXERCISE_MEDIA[ex.id];
     card.innerHTML = `
       <div class="icon">${ICONS[ex.id] || FALLBACK_ICON}</div>
       <div class="info">
         <div class="name">${exName}</div>
+        ${media ? `<button class="exercise-media-btn" type="button" data-media-id="${exId}" aria-expanded="false">${t('exercise_view_motion')}</button>` : ''}
         <div class="meta">
           <span>${ex.sets} x ${exReps}</span>
           <span>${t('rest_label')}: ${ex.rest}"</span>
@@ -2988,11 +3013,18 @@ function renderExercises(){
         </div>
         <div class="done-tag">✓ ${t('completed_tag')}</div>
       </div>
+      ${media ? `<div class="exercise-detail" data-detail-id="${exId}"><img loading="lazy" src="${media.src}" alt="${t('exercise_image_alt')}: ${exName}"><div class="pose-labels"><span><b>${t('exercise_start')}</b><br>${escapeHtml(media.start)}</span><span><b>${t('exercise_end')}</b><br>${escapeHtml(media.end)}</span></div><p class="draft-note">${t('exercise_draft_note')}</p></div>` : ''}
       <div class="checkwrap">
         <input type="checkbox" data-id="${exId}" aria-label="${t('complete_exercise_aria')}: ${exName}" ${checkedState[ex.id]?'checked':''}>
       </div>`;
     list.appendChild(card);
   });
+  list.querySelectorAll('.exercise-media-btn').forEach(btn=>btn.addEventListener('click', ()=>{
+    const card = btn.closest('.exercise-card');
+    const open = card.classList.toggle('media-open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = t(open ? 'exercise_hide_motion' : 'exercise_view_motion');
+  }));
   list.querySelectorAll('input[type=checkbox]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
       const id = cb.dataset.id;

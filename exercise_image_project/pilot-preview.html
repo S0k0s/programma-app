@@ -1,0 +1,15 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Coach exercise image pilot preview</title>
+<style>
+body{margin:0;background:#101214;color:#f4f5ee;font:15px system-ui;padding:16px}h1{font-size:20px}.note{color:#d9a441;line-height:1.4}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.card{background:#191d20;border:1px solid #30383c;border-radius:14px;padding:10px}.card img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px}.card small{color:#aab1ae}.status{color:#d9a441;font-size:12px;margin-top:8px}@media(max-width:390px){body{padding:10px}.grid{grid-template-columns:1fr}}
+</style>
+<h1>Pilot exercise anatomy preview</h1>
+<p class="note">Draft generated assets only. Trainer approval is required. The forearm plank is shown for visual review but is not mapped to the composite legacy core records.</p>
+<div class="grid" id="grid"></div>
+<script>
+const assets=[
+ ['Flat barbell bench press','01_flat_barbell_bench_press.png','ua1 · direct mapping'],['One-arm dumbbell row','02_one_arm_dumbbell_row.png','ua2 · direct mapping'],['Seated dumbbell shoulder press','03_seated_dumbbell_shoulder_press.png','ua4 · direct mapping'],['Cable triceps pushdown','04_cable_triceps_pushdown.png','ua5 · direct mapping'],['Standing barbell curl','05_barbell_curl.png','ua6 · direct mapping'],['Barbell back squat','06_barbell_back_squat.png','la1 · direct mapping'],['Barbell Romanian deadlift','07_barbell_romanian_deadlift.png','la2 · direct mapping'],['Barbell hip thrust','08_barbell_hip_thrust.png','lb4 · direct mapping'],['Calf raise on step','09_step_calf_raise.png','hla5 · direct mapping'],['Forearm plank','10_front_plank.png','la6/hla6 · preview only; composite legacy record']
+];
+document.getElementById('grid').innerHTML=assets.map(([name,file,status])=>`<article class="card"><img loading="lazy" src="../assets/exercises/pilot/${file}" alt="Draft anatomical illustration: ${name}"><strong>${name}</strong><div class="status">${status}</div></article>`).join('');
+</script>

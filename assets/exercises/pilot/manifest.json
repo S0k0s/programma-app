@@ -1,0 +1,125 @@
+{
+  "asset_count": 10,
+  "assets": [
+    {
+      "id": "ex_flat_barbell_bench_press",
+      "name_en": "Flat Barbell Bench Press",
+      "file": "pilot_assets/01_flat_barbell_bench_press.png",
+      "size_bytes": 1610149,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "b1d55362369f5eb8872473f6606e0414c96eacd6028f4510a6b695f8ac023fb8",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_one_arm_dumbbell_row",
+      "name_en": "One-Arm Dumbbell Row",
+      "file": "pilot_assets/02_one_arm_dumbbell_row.png",
+      "size_bytes": 1510787,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "dff68027664872dd68ef0d36314ee82e1fc5376ccf8f90fd13da89f6409fd76e",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_seated_dumbbell_shoulder_press",
+      "name_en": "Seated Dumbbell Shoulder Press",
+      "file": "pilot_assets/03_seated_dumbbell_shoulder_press.png",
+      "size_bytes": 1791905,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "bbeb7f8efa0b2079c0ef981cb18be2e31584d014beb2a024f6e4c44eabfba523",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_cable_triceps_pushdown",
+      "name_en": "Cable Triceps Pushdown",
+      "file": "pilot_assets/04_cable_triceps_pushdown.png",
+      "size_bytes": 1580168,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "99790b8f71ce32598c010a13d8c4f93b7746ffba6f19f5312bed217a8cd45418",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_barbell_curl",
+      "name_en": "Standing Barbell Curl",
+      "file": "pilot_assets/05_barbell_curl.png",
+      "size_bytes": 1568074,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "06d9968ebe37ce6a9be00648c247982d9e675eb420610df2774fedc3b7ab09c6",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_barbell_back_squat",
+      "name_en": "Barbell Back Squat",
+      "file": "pilot_assets/06_barbell_back_squat.png",
+      "size_bytes": 1664782,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "b4b2f265f174f41de6c2cb4677cbff68de75adae61663b916703a31062e8d497",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_barbell_romanian_deadlift",
+      "name_en": "Barbell Romanian Deadlift",
+      "file": "pilot_assets/07_barbell_romanian_deadlift.png",
+      "size_bytes": 1466845,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "aa13dc727e3fa6ea755df01419a40facce5485acd1e7161df0084e971004cd46",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_barbell_hip_thrust",
+      "name_en": "Barbell Hip Thrust",
+      "file": "pilot_assets/08_barbell_hip_thrust.png",
+      "size_bytes": 1417815,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "8a992700bafb841558e57ef74787b010dd072ee8d3cabcbf9691a5f1e40fc38a",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_step_calf_raise",
+      "name_en": "Calf Raise on Step",
+      "file": "pilot_assets/09_step_calf_raise.png",
+      "size_bytes": 1371249,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "74f363b5143dd347b571b8a688c7a07f3a519e5e9f1cebbd2ac98249ad15ff5e",
+      "status": "draft_generated_pending_trainer_review"
+    },
+    {
+      "id": "ex_front_plank",
+      "name_en": "Forearm Plank",
+      "file": "pilot_assets/10_front_plank.png",
+      "size_bytes": 1201709,
+      "dimensions_px": {
+        "width": 1448,
+        "height": 1086
+      },
+      "sha256": "19fe467b3e5051effdc03e02d77502b31014539cb0efc6aed5181c313bd0d3a8",
+      "status": "draft_generated_pending_trainer_review"
+    }
+  ]
+}

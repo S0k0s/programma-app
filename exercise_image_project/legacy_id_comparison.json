@@ -1,0 +1,16 @@
+{
+  "source": "index.html",
+  "mapping_source": "legacy_id_mappings.json",
+  "actual_ex_count": 48,
+  "mapping_count": 48,
+  "template_reference_count": 28,
+  "missing_from_mapping": [],
+  "mapping_ids_not_in_ex": [],
+  "template_ids_not_in_ex": [],
+  "status": "no ID differences found; no compatibility correction was made",
+  "notes": [
+    "The 28 template references are a subset of the 48 catalog records; all 48 remain preserved.",
+    "Composite and variant mappings were not used to select a pilot image automatically.",
+    "The 10 pilot assets are exposed only for direct, unambiguous legacy IDs."
+  ]
+}
