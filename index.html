@@ -1044,6 +1044,9 @@ const AI_POLICY_VERSION = '2026-12-04.1';
 // ---------- config: fill in after deploying the Cloudflare Worker ----------
 // Replace with your deployed Worker URL, e.g. https://programma-ai.YOUR-SUBDOMAIN.workers.dev
 const WORKER_URL = 'https://programma-ai.sokratispoun.workers.dev';
+const COACH_CAPABILITIES_URL = WORKER_URL + '/capabilities';
+let liveCoachCapabilities = null;
+fetch(COACH_CAPABILITIES_URL, {headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(c=>{ liveCoachCapabilities=c; }).catch(()=>{});
 // Apple and Google stay in the page. Turn this on only after both providers
 // are enabled in Firebase Auth and Sign in with Apple is on the App ID.
 const SOCIAL_AUTH_ENABLED = false;

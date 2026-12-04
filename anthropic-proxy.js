@@ -54,6 +54,30 @@ const ONBOARDING_FREE_MESSAGE_LIMIT = 25;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_SYSTEM_CHARS = 30000;
 const MAX_MESSAGES = 30;
+const COACH_CAPABILITIES = {
+  version: '2026-12-04.2',
+  model: AI_MODEL,
+  actions: {
+    getActiveWorkoutProgram: false,
+    replaceWorkoutProgram: false,
+    createWorkout: false,
+    updateWorkout: false,
+    deleteWorkout: false,
+    reorderWorkouts: false,
+    addExercise: false,
+    removeExercise: false,
+    replaceExercise: true,
+    updateExerciseParameters: true,
+    setWorkoutOptional: false,
+    getWorkoutHistory: false,
+    getNutritionTargets: false,
+    updateNutritionTargets: true,
+    setNutritionMode: true,
+    updateDietaryPreferences: false,
+    updateMealPlan: true,
+  },
+  execution: 'text-block parser; native Anthropic tools are not enabled',
+};
 
 function base64url(bytes) {
   let str = '';
@@ -1010,6 +1034,9 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: cors });
+    }
+    if (request.method === 'GET' && url.pathname === '/capabilities') {
+      return new Response(JSON.stringify(COACH_CAPABILITIES), { status: 200, headers: { 'Content-Type': 'application/json', ...cors } });
     }
     if (request.method !== 'POST') {
       return new Response('Method not allowed', { status: 405, headers: cors });
