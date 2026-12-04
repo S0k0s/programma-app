@@ -60,21 +60,29 @@ const COACH_CAPABILITIES = {
   actions: {
     getActiveWorkoutProgram: true,
     replaceWorkoutProgram: true,
-    createWorkout: false,
-    updateWorkout: false,
-    deleteWorkout: false,
-    reorderWorkouts: false,
-    addExercise: false,
-    removeExercise: false,
+    createWorkout: true,
+    updateWorkout: true,
+    deleteWorkout: true,
+    reorderWorkouts: true,
+    addExercise: true,
+    removeExercise: true,
     replaceExercise: true,
     updateExerciseParameters: true,
-    setWorkoutOptional: false,
-    getWorkoutHistory: false,
+    setWorkoutOptional: true,
+    getNextWorkout: true,
+    getWorkoutHistory: true,
+    getExerciseHistory: true,
+    getUserProfile: true,
+    getProgress: true,
     getNutritionTargets: true,
     updateNutritionTargets: true,
     setNutritionMode: true,
-    updateDietaryPreferences: false,
-    updateMealPlan: true,
+    getDietaryPreferences: true,
+    updateDietaryPreferences: true,
+    getMealPlan: true,
+    replaceMealPlan: true,
+    updateMeal: true,
+    getNutritionHistory: true,
   },
   execution: 'native Anthropic tools with authenticated Worker execution and read-back verification',
 };
@@ -84,9 +92,17 @@ const COACH_TOOLS = [
   {name:'getActiveWorkoutProgram',description:'Read the authenticated user active workout sequence.',input_schema:{type:'object',properties:{},additionalProperties:false}},
   {name:'replaceWorkoutProgram',description:'Atomically replace the authenticated user workout sequence; history is preserved.',input_schema:{type:'object',required:['workouts'],properties:{workouts:{type:'array',items:{type:'object',required:['workoutId','workoutName','workoutOrder','exercises'],properties:{workoutId:{type:'string'},workoutName:{type:'string'},workoutOrder:{type:'number'},isOptional:{type:'boolean'},exercises:{type:'array'}}}}},additionalProperties:false}},
 ];
+const GENERIC_TOOL_NAMES = ['createWorkout','updateWorkout','deleteWorkout','reorderWorkouts','addExercise','removeExercise','replaceExercise','updateExerciseParameters','setWorkoutOptional','getNextWorkout','getWorkoutHistory','getExerciseHistory','getUserProfile','getProgress','getDietaryPreferences','updateDietaryPreferences','getMealPlan','replaceMealPlan','updateMeal','getNutritionHistory'];
+for (const name of GENERIC_TOOL_NAMES) COACH_TOOLS.push({name,description:'Authenticated AI Coach action: '+name,input_schema:{type:'object',additionalProperties:true}});
 
 async function executeCoachTool(name, input, accessToken, uid) {
   const profile = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
+  const seq = Array.isArray(profile.workoutSequence) ? profile.workoutSequence.slice() : [];
+  const save = async (nextSeq, extra={}) => {
+    const n = Object.assign({}, profile, extra, {schemaVersion:2, workoutSequence:nextSeq});
+    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
+    return await firestoreGetUserDoc(accessToken, uid, 'profile');
+  };
   if(name === 'getNutritionTargets') return {mode:profile.nutritionMode || 'auto', targets:profile.targets || null, manualTargets:profile.manualTargets || null};
   if(name === 'updateNutritionTargets') {
     const n = Object.assign({}, profile, {nutritionMode: input.mode || 'manual', targets:{kcal:input.kcal, protein:input.protein, carbs:input.carbs, fat:input.fat}, manualTargets:{water:input.water || null}});
@@ -95,6 +111,42 @@ async function executeCoachTool(name, input, accessToken, uid) {
     return {ok:!!readback && JSON.stringify(readback.targets) === JSON.stringify(n.targets), targets:readback && readback.targets};
   }
   if(name === 'getActiveWorkoutProgram') return {workoutSequence:profile.workoutSequence || []};
+  if(name === 'getNextWorkout') {
+    const last = profile.lastCompletedWorkout;
+    const ordered = seq.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0));
+    const i = ordered.findIndex(w=>w.workoutId===last);
+    const next = ordered.find((w,j)=>j > i && !w.isOptional) || ordered.find(w=>!w.isOptional) || ordered[0] || null;
+    return {nextWorkout:next, lastCompletedWorkout:last || null, currentCycle:profile.currentCycle||1};
+  }
+  if(name === 'getWorkoutHistory') return {history:profile.completionHistory||[]};
+  if(name === 'getExerciseHistory') return {history:profile.exerciseHistory||{}, exerciseId:input.exerciseId||null};
+  if(name === 'getUserProfile') return {profile:{name:profile.name, goal:profile.goal, weightKg:profile.weightKg, heightCm:profile.heightCm, age:profile.age, experience:profile.experience}};
+  if(name === 'getProgress') return {workoutHistory:profile.completionHistory||[], measurements:profile.measurements||{}};
+  if(name === 'createWorkout') {
+    const w=Object.assign({workoutOrder:seq.length+1,isOptional:false},input); if(!w.workoutId||!Array.isArray(w.exercises)) throw new Error('invalid_workout');
+    const rb=await save(seq.concat([w])); return {ok:true,workout:rb.workoutSequence.at(-1)};
+  }
+  if(name === 'updateWorkout') {
+    const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found');
+    seq[i]=Object.assign({},seq[i],input); const rb=await save(seq); return {ok:true,workout:rb.workoutSequence[i]};
+  }
+  if(name === 'deleteWorkout') { const next=seq.filter(w=>w.workoutId!==input.workoutId); if(next.length===seq.length) throw new Error('workout_not_found'); const rb=await save(next); return {ok:true,count:rb.workoutSequence.length}; }
+  if(name === 'reorderWorkouts') { const order=input.workoutIds||[]; const next=seq.slice().sort((a,b)=>order.indexOf(a.workoutId)-order.indexOf(b.workoutId)).map((w,i)=>Object.assign({},w,{workoutOrder:i+1})); const rb=await save(next); return {ok:true,workoutSequence:rb.workoutSequence}; }
+  if(name === 'setWorkoutOptional') { const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found'); seq[i]=Object.assign({},seq[i],{isOptional:!!input.isOptional}); const rb=await save(seq); return {ok:true,isOptional:rb.workoutSequence[i].isOptional}; }
+  if(['addExercise','removeExercise','replaceExercise','updateExerciseParameters'].includes(name)) {
+    const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found'); const ex=seq[i].exercises||[];
+    if(name==='addExercise') ex.push(input.exercise);
+    if(name==='removeExercise') seq[i].exercises=ex.filter(e=>e.id!==input.exerciseId);
+    if(name==='replaceExercise'){const j=ex.findIndex(e=>e.id===input.exerciseId); if(j<0) throw new Error('exercise_not_found'); ex[j]=input.exercise;}
+    if(name==='updateExerciseParameters'){const j=ex.findIndex(e=>e.id===input.exerciseId); if(j<0) throw new Error('exercise_not_found'); ex[j]=Object.assign({},ex[j],input.parameters);}
+    if(name==='addExercise') seq[i].exercises=ex;
+    const rb=await save(seq); return {ok:true,workout:rb.workoutSequence[i]};
+  }
+  if(name==='getDietaryPreferences') return {dietaryNotes:profile.dietaryNotes||'',budget:profile.foodBudget||null,mealCount:Object.keys(profile.customMeals||{}).length||6};
+  if(name==='updateDietaryPreferences'){const rb=await save(seq,{dietaryNotes:String(input.dietaryNotes||''),foodBudget:input.budget||null}); return {ok:true,dietaryNotes:rb.dietaryNotes,foodBudget:rb.foodBudget};}
+  if(name==='getMealPlan') return {customMeals:profile.customMeals||{}};
+  if(name==='replaceMealPlan'||name==='updateMeal'){const rb=await save(seq,{customMeals:input.meals||input.customMeals||profile.customMeals||{}}); return {ok:true,customMeals:rb.customMeals||{}};}
+  if(name==='getNutritionHistory') return {history:profile.nutritionHistory||[]};
   if(name === 'replaceWorkoutProgram') {
     if(!Array.isArray(input.workouts) || !input.workouts.length || input.workouts.some(w=>!w.workoutId || !Array.isArray(w.exercises))) throw new Error('invalid_workout_sequence');
     const n = Object.assign({}, profile, {schemaVersion:2, workoutSequence:input.workouts, nextWorkout:input.workouts[0].workoutId});
