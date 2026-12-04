@@ -58,8 +58,8 @@ const COACH_CAPABILITIES = {
   version: '2026-12-04.2',
   model: AI_MODEL,
   actions: {
-    getActiveWorkoutProgram: false,
-    replaceWorkoutProgram: false,
+    getActiveWorkoutProgram: true,
+    replaceWorkoutProgram: true,
     createWorkout: false,
     updateWorkout: false,
     deleteWorkout: false,
@@ -70,14 +70,40 @@ const COACH_CAPABILITIES = {
     updateExerciseParameters: true,
     setWorkoutOptional: false,
     getWorkoutHistory: false,
-    getNutritionTargets: false,
+    getNutritionTargets: true,
     updateNutritionTargets: true,
     setNutritionMode: true,
     updateDietaryPreferences: false,
     updateMealPlan: true,
   },
-  execution: 'text-block parser; native Anthropic tools are not enabled',
+  execution: 'native Anthropic tools with authenticated Worker execution and read-back verification',
 };
+const COACH_TOOLS = [
+  {name:'getNutritionTargets',description:'Read the authenticated user nutrition targets and mode.',input_schema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'updateNutritionTargets',description:'Set authenticated user manual nutrition targets.',input_schema:{type:'object',required:['kcal','protein','carbs','fat'],properties:{kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'},water:{type:'number'},mode:{type:'string',enum:['manual','auto']}},additionalProperties:false}},
+  {name:'getActiveWorkoutProgram',description:'Read the authenticated user active workout sequence.',input_schema:{type:'object',properties:{},additionalProperties:false}},
+  {name:'replaceWorkoutProgram',description:'Atomically replace the authenticated user workout sequence; history is preserved.',input_schema:{type:'object',required:['workouts'],properties:{workouts:{type:'array',items:{type:'object',required:['workoutId','workoutName','workoutOrder','exercises'],properties:{workoutId:{type:'string'},workoutName:{type:'string'},workoutOrder:{type:'number'},isOptional:{type:'boolean'},exercises:{type:'array'}}}}},additionalProperties:false}},
+];
+
+async function executeCoachTool(name, input, accessToken, uid) {
+  const profile = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
+  if(name === 'getNutritionTargets') return {mode:profile.nutritionMode || 'auto', targets:profile.targets || null, manualTargets:profile.manualTargets || null};
+  if(name === 'updateNutritionTargets') {
+    const n = Object.assign({}, profile, {nutritionMode: input.mode || 'manual', targets:{kcal:input.kcal, protein:input.protein, carbs:input.carbs, fat:input.fat}, manualTargets:{water:input.water || null}});
+    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
+    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
+    return {ok:!!readback && JSON.stringify(readback.targets) === JSON.stringify(n.targets), targets:readback && readback.targets};
+  }
+  if(name === 'getActiveWorkoutProgram') return {workoutSequence:profile.workoutSequence || []};
+  if(name === 'replaceWorkoutProgram') {
+    if(!Array.isArray(input.workouts) || !input.workouts.length || input.workouts.some(w=>!w.workoutId || !Array.isArray(w.exercises))) throw new Error('invalid_workout_sequence');
+    const n = Object.assign({}, profile, {schemaVersion:2, workoutSequence:input.workouts, nextWorkout:input.workouts[0].workoutId});
+    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
+    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
+    return {ok:!!readback && Array.isArray(readback.workoutSequence) && readback.workoutSequence.length===input.workouts.length, count:readback?.workoutSequence?.length || 0};
+  }
+  throw new Error('unsupported_tool');
+}
 
 function base64url(bytes) {
   let str = '';
@@ -412,7 +438,7 @@ The app's calorie offsets (at most 500 kcal or 20% below for fat loss, at most 2
 const PROGRAMMING_ADDENDUM = `
 TRAINING AND NUTRITION STANDARD (general coaching, not a medical prescription):
 Choose the split from days per week and level: 1-3 days full body; 4-5 days upper/lower; 6-7 days push/pull/legs. A body-part bro split is only appropriate for an advanced lifter training 5+ days. If a beginner asks for 6-7 days, recommend 3-4 full-body days first. Never put chest and legs on the same day except a full-body day. Do not pair a heavy push with legs.
-Each session has at most 5 exercises. Beginners and home sessions have at most 4, and may have 3. Never 6 or 7. Compounds first, then accessories. Keep weekly hard sets for a major muscle near 10-20 and do not exceed about 22. Rest about 90-180s on compounds and 45-90s on accessories. Leave 1-3 reps in reserve. Progress load or reps when the top of the rep range is clean. Start the plan with one short warm-up sentence. Home programs use bodyweight, bands, a backpack, a park bar, or a chair only.
+Exercise count is determined by the user's requested program; never silently remove exercises. Flag excessive volume as a warning, but preserve the requested data. Compounds first, then accessories. Rest about 90-180s on compounds and 45-90s on accessories. Leave 1-3 reps in reserve. Progress load or reps when the top of the rep range is clean. Start the plan with one short warm-up sentence. Home programs use bodyweight, bands, a backpack, a park bar, or a chair only. The app supports numbered workoutSequence programs independent of weekdays and optional workouts when the capability registry reports them available.
 Protein stays about 1.6-2.2 g/kg by goal. Prefer realistic Greek and Mediterranean meals with portions. In Greek, write naturally (πρόγραμμα, προπόνηση, θερμίδες, πρωτεΐνη) and do not call yourself a doctor or a dietitian. Say this is general coaching, not medical advice.
 `;
 
@@ -474,21 +500,35 @@ async function handleAiProxy(body, cors, env) {
 
   try {
     const requestedMaxTokens = Math.min(Number(body.max_tokens) || 600, AI_MAX_TOKENS_CAP);
-    const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
+    const requestPayload = {
+      model: AI_MODEL,
+      max_tokens: requestedMaxTokens,
+      system: healthCitationSystemPrompt(body.system, body.phase),
+      messages,
+      tools: COACH_TOOLS,
+      tool_choice: {type:'auto'},
+    };
+    let anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': env.ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
       },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        max_tokens: requestedMaxTokens,
-        system: healthCitationSystemPrompt(body.system, body.phase),
-        messages,
-      }),
+      body: JSON.stringify(requestPayload),
     });
-    const data = await anthropicRes.json();
+    let data = await anthropicRes.json();
+    for(let step=0; step<3 && data.stop_reason === 'tool_use'; step++){
+      const toolBlocks = (data.content||[]).filter(b=>b.type==='tool_use');
+      const results = [];
+      for(const call of toolBlocks){
+        try { results.push({type:'tool_result',tool_use_id:call.id,content:JSON.stringify(await executeCoachTool(call.name, call.input||{}, accessToken, user.uid))}); }
+        catch(e){ results.push({type:'tool_result',tool_use_id:call.id,is_error:true,content:JSON.stringify({error:e.message||'tool_failed'})}); }
+      }
+      requestPayload.messages = messages.concat([{role:'assistant',content:data.content},{role:'user',content:results}]);
+      anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify(requestPayload)});
+      data = await anthropicRes.json();
+    }
     console.log('ai_request_result', JSON.stringify({ phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
     if (!anthropicRes.ok) {
       return new Response(JSON.stringify({ error:'anthropic_error', message:data.error && data.error.message ? data.error.message : 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', provider:data.error || data }), { status: anthropicRes.status, headers: { 'Content-Type': 'application/json', ...cors } });
