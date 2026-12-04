@@ -963,6 +963,7 @@
       </select>
     </div>
     <div id="profileSummary"></div>
+    <div class="profile-block" id="appVersionInfo" style="font-size:11px;color:var(--text-dim);line-height:1.6"></div>
     <div id="consentInfo" class="profile-block"></div>
     <div id="aiProSection" class="profile-block"></div>
     <div class="profile-block" id="reminderBlock">
@@ -1037,6 +1038,9 @@
 </div>
 <script src="lib/app-core.js"></script>
 <script>
+const APP_VERSION = '1.1.2';
+const APP_COMMIT = 'c258634';
+const AI_POLICY_VERSION = '2026-12-04.1';
 // ---------- config: fill in after deploying the Cloudflare Worker ----------
 // Replace with your deployed Worker URL, e.g. https://programma-ai.YOUR-SUBDOMAIN.workers.dev
 const WORKER_URL = 'https://programma-ai.sokratispoun.workers.dev';
@@ -2658,6 +2662,8 @@ function migrateProfile(profile){
 function applyProfile(profile){
   currentProfile = AppCore.migrateWorkoutSequence(profile);
   profile = currentProfile;
+  const versionEl = document.getElementById('appVersionInfo');
+  if(versionEl) versionEl.textContent = `Frontend ${APP_VERSION} · Build ${APP_COMMIT} · Backend programma-ai · AI policy ${AI_POLICY_VERSION}`;
   const base = TEMPLATES[profile.splitKey] || TEMPLATES.gym_upperLower4;
   // Merge in any per-user exercise overrides the AI Coach applied (see
   // applyExerciseUpdate) without mutating the shared TEMPLATES object. A day
@@ -4134,7 +4140,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"targets":{"carbs":300},"meals":{"lunch":{"options":["Option 1 with details","Option 2 with details"]}}}
 \`\`\`
 "targets" is an optional partial override on top of the targets (fields: kcal, protein, fat, carbs — numbers). "meals" is optional — key MUST be one of the meal keys above, and "options" is the FULL new list of options for that meal (replaces the old one entirely — so start from the CURRENT options listed below and change ONLY what the user asked for, keeping every other option and the same number of options; never return fewer than 3; each with an approximate quantity like "150-200g" or "1 cup" — not just the food name). Current options:\n${mealOptionsNow}\n Use this ONLY when they explicitly ask to change nutrition/targets/food options, not for a simple "what should I eat now" question.`;
-    return programming + sequencePolicy + coachQualityPolicy + '\n' + s;
+    return programming + '\n' + s + sequencePolicy + coachQualityPolicy;
   }
 
   const pronoun = p.sex === 'female' ? 'μια γυναίκα' : 'έναν άντρα';
@@ -4162,7 +4168,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"targets":{"carbs":300},"meals":{"lunch":{"options":["Επιλογή 1 με λεπτομέρειες","Επιλογή 2 με λεπτομέρειες"]}}}
 \`\`\`
 Το "targets" είναι προαιρετικό partial override πάνω στους στόχους (πεδία: kcal, protein, fat, carbs — αριθμοί). Το "meals" είναι προαιρετικό — key ΠΡΕΠΕΙ να είναι ένα από τα παραπάνω meal keys, και "options" είναι η ΠΛΗΡΗΣ νέα λίστα επιλογών για αυτό το γεύμα (αντικαθιστά εξ ολοκλήρου την παλιά — άρα ξεκίνα από τις ΤΡΕΧΟΥΣΕΣ επιλογές που φαίνονται παρακάτω και άλλαξε ΜΟΝΟ ό,τι ζήτησε ο χρήστης, κρατώντας όλες τις άλλες επιλογές και τον ίδιο αριθμό επιλογών· ποτέ λιγότερες από 3· η κάθε μία με μια κατά προσέγγιση ποσότητα όπως "150-200γρ" ή "1 φλιτζάνι" — όχι μόνο το όνομα του φαγητού). Τρέχουσες επιλογές:\n${mealOptionsNow}\n Χρησιμοποίησε αυτό ΜΟΝΟ όταν ζητάει ρητά αλλαγή στη διατροφή/στόχους/επιλογές φαγητού, όχι για μια απλή ερώτηση τύπου "τι να φάω τώρα".`;
-  return programming + sequencePolicy + coachQualityPolicy + '\n' + s;
+  return programming + '\n' + s + sequencePolicy + coachQualityPolicy;
 }
 
 // Applies an AI-Coach-proposed change to a specific training day's exercise
