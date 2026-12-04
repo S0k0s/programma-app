@@ -4098,6 +4098,7 @@ async function buildContextSummary(){
 function buildCoachSystemPrompt(){
   const programming = AppCore.PROGRAMMING_RULES + ' Nutrition targets already follow Mifflin–St Jeor with a capped deficit or surplus, protein about 1.6–2.2 g/kg, and a floor of 1,400 kcal for women or 1,600 kcal for men. Prefer realistic Greek or Mediterranean meals with portions. Do not give medical advice. When replying in Greek, use natural Greek (πρόγραμμα, προπόνηση, θερμίδες, πρωτεΐνη), not a stiff translation.';
   const sequencePolicy = ' The app supports flexible numbered workoutSequence programs independent of calendar weekdays. Never refuse a complete weekly/program replacement merely because legacy keys such as upperA/lowerA exist: migrate the requested workouts into workoutSequence and preserve all exercises. Manual nutrition targets and dietary preferences may be updated together; do not require one meal category at a time. Only report success after validation and read-back verification.';
+  const coachQualityPolicy = ' RESPONSE POLICY: First classify the user request as information, advice, progress analysis, data logging, workout change, nutrition-target change, meal-plan change, or technical issue. Answer only that request. Use the language and register of the latest user message; Greeklish means natural modern Greek written in Greek script unless the user clearly asks to keep Greeklish. Use singular second person, avoid repeating the user name, avoid canned introductions/apologies, and do not turn unrelated workout requests into meal reminders. Zero logged calories means only “no food is logged”, never “you have not eaten”. Treat missing logs as unknown. Keep English exercise names and terms such as Bench Press, RIR and Progressive Overload when they are clearer. Actions are separate from advice: validate, persist, read back, then confirm only the fields actually saved. If an action is unsupported or the authenticated data is unavailable, say so plainly and do not simulate success. Keep internal action payloads out of visible chat.';
   const p = currentProfile || defaultProfile();
   const targets = p.targets || {};
   const name = getFirstName();
@@ -4133,7 +4134,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"targets":{"carbs":300},"meals":{"lunch":{"options":["Option 1 with details","Option 2 with details"]}}}
 \`\`\`
 "targets" is an optional partial override on top of the targets (fields: kcal, protein, fat, carbs — numbers). "meals" is optional — key MUST be one of the meal keys above, and "options" is the FULL new list of options for that meal (replaces the old one entirely — so start from the CURRENT options listed below and change ONLY what the user asked for, keeping every other option and the same number of options; never return fewer than 3; each with an approximate quantity like "150-200g" or "1 cup" — not just the food name). Current options:\n${mealOptionsNow}\n Use this ONLY when they explicitly ask to change nutrition/targets/food options, not for a simple "what should I eat now" question.`;
-    return programming + sequencePolicy + '\n' + s;
+    return programming + sequencePolicy + coachQualityPolicy + '\n' + s;
   }
 
   const pronoun = p.sex === 'female' ? 'μια γυναίκα' : 'έναν άντρα';
@@ -4161,7 +4162,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"targets":{"carbs":300},"meals":{"lunch":{"options":["Επιλογή 1 με λεπτομέρειες","Επιλογή 2 με λεπτομέρειες"]}}}
 \`\`\`
 Το "targets" είναι προαιρετικό partial override πάνω στους στόχους (πεδία: kcal, protein, fat, carbs — αριθμοί). Το "meals" είναι προαιρετικό — key ΠΡΕΠΕΙ να είναι ένα από τα παραπάνω meal keys, και "options" είναι η ΠΛΗΡΗΣ νέα λίστα επιλογών για αυτό το γεύμα (αντικαθιστά εξ ολοκλήρου την παλιά — άρα ξεκίνα από τις ΤΡΕΧΟΥΣΕΣ επιλογές που φαίνονται παρακάτω και άλλαξε ΜΟΝΟ ό,τι ζήτησε ο χρήστης, κρατώντας όλες τις άλλες επιλογές και τον ίδιο αριθμό επιλογών· ποτέ λιγότερες από 3· η κάθε μία με μια κατά προσέγγιση ποσότητα όπως "150-200γρ" ή "1 φλιτζάνι" — όχι μόνο το όνομα του φαγητού). Τρέχουσες επιλογές:\n${mealOptionsNow}\n Χρησιμοποίησε αυτό ΜΟΝΟ όταν ζητάει ρητά αλλαγή στη διατροφή/στόχους/επιλογές φαγητού, όχι για μια απλή ερώτηση τύπου "τι να φάω τώρα".`;
-  return programming + sequencePolicy + '\n' + s;
+  return programming + sequencePolicy + coachQualityPolicy + '\n' + s;
 }
 
 // Applies an AI-Coach-proposed change to a specific training day's exercise
