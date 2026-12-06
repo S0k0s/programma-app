@@ -18,6 +18,7 @@
 //   REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_AUTH (see README.md and
 //   IOS-PAYMENTS.md for how to get each one).
 
+const BODY_TEMPLATE = {"templateId":"body-recomposition-v1","version":1,"name":"Body Recomposition — 4-workout cycle","workouts":[{"workoutId":"workout01","workoutName":"Στήθος & Πλάτη","workoutOrder":1,"isOptional":false,"exercises":[{"id":"gb1","name":"Barbell Bench Press","sets":3,"reps":"8-10","rest":150},{"id":"gb2","name":"Incline Dumbbell Press","sets":3,"reps":"10-12","rest":120},{"id":"gb3","name":"Cable Fly","sets":3,"reps":"12-15","rest":75},{"id":"gb4","name":"Lat Pulldown","sets":3,"reps":"10-12","rest":120},{"id":"gb5","name":"Seated Cable Row","sets":3,"reps":"10-12","rest":120},{"id":"gb6","name":"Single Arm Dumbbell Row","sets":2,"reps":"10-12","rest":90}]},{"workoutId":"workout02","workoutName":"Πόδια & Κοιλιακοί","workoutOrder":2,"isOptional":false,"exercises":[{"id":"gl1","name":"Leg Press","sets":3,"reps":"8-12","rest":150},{"id":"gl2","name":"Romanian Deadlift","sets":3,"reps":"10-12","rest":150},{"id":"gl3","name":"Leg Extension","sets":3,"reps":"12-15","rest":75},{"id":"gl4","name":"Leg Curl","sets":3,"reps":"10-12","rest":90},{"id":"gl5","name":"Standing Calf Raise","sets":3,"reps":"12-15","rest":75},{"id":"gc1","name":"Cable Crunch","sets":3,"reps":"12-15","rest":75},{"id":"gc2","name":"Hanging Knee Raise","sets":3,"reps":"10-15","rest":75},{"id":"gc3","name":"Plank","sets":2,"reps":"30-60 sec","rest":60}]},{"workoutId":"workout03","workoutName":"Δικέφαλοι, Τρικέφαλοι & Ώμοι","workoutOrder":3,"isOptional":false,"exercises":[{"id":"ga1","name":"EZ Bar Curl","sets":3,"reps":"8-12","rest":90},{"id":"ga2","name":"Incline Dumbbell Curl","sets":3,"reps":"10-12","rest":75},{"id":"ga3","name":"Hammer Curl","sets":3,"reps":"10-12","rest":75},{"id":"ga4","name":"Rope Triceps Pushdown","sets":3,"reps":"10-12","rest":75},{"id":"ga5","name":"Overhead Cable Triceps Extension","sets":3,"reps":"10-12","rest":75},{"id":"ga6","name":"Triceps Kickback","sets":2,"reps":"12-15","rest":60},{"id":"gs1","name":"Dumbbell Shoulder Press","sets":3,"reps":"8-12","rest":120},{"id":"gs2","name":"Dumbbell Lateral Raise","sets":3,"reps":"12-15","rest":60},{"id":"gs3","name":"Reverse Pec Deck","sets":2,"reps":"12-15","rest":60}]},{"workoutId":"workout04","workoutName":"Άνω σώμα, Κοιλιακοί & Αντοχή","workoutOrder":4,"isOptional":true,"exercises":[{"id":"gb2","name":"Incline Dumbbell Press","sets":2,"reps":"12","rest":90},{"id":"gb7","name":"Machine Chest Press","sets":2,"reps":"12","rest":90},{"id":"gb4","name":"Lat Pulldown","sets":2,"reps":"12","rest":90},{"id":"gb5","name":"Seated Cable Row","sets":2,"reps":"12","rest":90},{"id":"gc1","name":"Cable Crunch","sets":3,"reps":"15","rest":60},{"id":"gc4","name":"Reverse Crunch","sets":3,"reps":"12-15","rest":60},{"id":"cardio01","name":"Moderate Cardio","sets":1,"reps":"20-25 min","rest":0,"durationSec":1500}]}],"nutrition":{"goal":"recomp","mode":"manual","targets":{"kcal":2500,"protein":160,"carbs":285,"fat":80},"foodBudget":150,"mealCount":6,"dietaryNotes":"Χωρίς αυγά και γάλα. Προϊόντα χωρίς λακτόζη όπου είναι κατάλληλα. Επιτρέπονται τορτίγιες πρωτεΐνης."}};
 const FIREBASE_PROJECT_ID = 'gym-app-f99d6';
 // public identifier, same as firebase-config.js — split in two so the dashboard editor can't mask/alter it
 const FIREBASE_API_KEY = 'AIzaSyDMXY7bYlH7' + 'Nm2SCi0CFJj-7qAWPW4hTzI';
@@ -60,6 +61,7 @@ const COACH_CAPABILITIES = {
   actions: {
     getActiveWorkoutProgram: true,
     replaceWorkoutProgram: true,
+    applyProgramTemplate: true,
     createWorkout: true,
     updateWorkout: true,
     deleteWorkout: true,
@@ -91,17 +93,42 @@ const COACH_TOOLS = [
   {name:'updateNutritionTargets',description:'Set authenticated user manual nutrition targets.',input_schema:{type:'object',required:['kcal','protein','carbs','fat'],properties:{kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'},water:{type:'number'},mode:{type:'string',enum:['manual','auto']}},additionalProperties:false}},
   {name:'getActiveWorkoutProgram',description:'Read the authenticated user active workout sequence.',input_schema:{type:'object',properties:{},additionalProperties:false}},
   {name:'replaceWorkoutProgram',description:'Atomically replace the authenticated user workout sequence; history is preserved.',input_schema:{type:'object',required:['workouts'],properties:{workouts:{type:'array',items:{type:'object',required:['workoutId','workoutName','workoutOrder','exercises'],properties:{workoutId:{type:'string'},workoutName:{type:'string'},workoutOrder:{type:'number'},isOptional:{type:'boolean'},exercises:{type:'array'}}}}},additionalProperties:false}},
+  {name:'applyProgramTemplate',description:'Apply a validated built-in program template by ID without generating its exercises.',input_schema:{type:'object',required:['templateId'],properties:{templateId:{type:'string',enum:['body-recomposition-v1']},applyNutrition:{type:'boolean'},applyTraining:{type:'boolean'}},additionalProperties:false}},
 ];
 const GENERIC_TOOL_NAMES = ['createWorkout','updateWorkout','deleteWorkout','reorderWorkouts','addExercise','removeExercise','replaceExercise','updateExerciseParameters','setWorkoutOptional','getNextWorkout','getWorkoutHistory','getExerciseHistory','getUserProfile','getProgress','getDietaryPreferences','updateDietaryPreferences','getMealPlan','replaceMealPlan','updateMeal','getNutritionHistory'];
 for (const name of GENERIC_TOOL_NAMES) COACH_TOOLS.push({name,description:'Authenticated AI Coach action: '+name,input_schema:{type:'object',additionalProperties:true}});
 
 async function executeCoachTool(name, input, accessToken, uid) {
   const profile = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
-  const seq = Array.isArray(profile.workoutSequence) ? profile.workoutSequence.slice() : [];
+  const legacyKeys = ['upperA','lowerA','upperB','lowerB','fullA','fullB','fullC','pushA','pullA','legsA','pushB','pullB','legsB'];
+  const legacy = profile.customDays && typeof profile.customDays === 'object' ? profile.customDays : {};
+  const seq = Array.isArray(profile.workoutSequence) && profile.workoutSequence.length
+    ? profile.workoutSequence.slice()
+    : legacyKeys.concat(Object.keys(legacy).filter(k => !legacyKeys.includes(k))).filter((k,i,a)=>a.indexOf(k)===i)
+      .map((key,i) => {
+        const rows = Array.isArray(legacy[key]) ? legacy[key] : (Array.isArray(profile[key]) ? profile[key] : []);
+        return rows.length ? {workoutId:key, workoutName:key, workoutOrder:i+1, isOptional:false, exercises:rows.slice()} : null;
+      }).filter(Boolean);
+  const validateSequence = (nextSeq) => {
+    if(!Array.isArray(nextSeq) || !nextSeq.length || nextSeq.length>20) throw new Error('invalid_workout_sequence');
+    const orders = new Set();
+    for(const w of nextSeq){
+      if(!w || typeof w.workoutId!=='string' || !w.workoutId || !Array.isArray(w.exercises) || !w.exercises.length) throw new Error('invalid_workout');
+      if(orders.has(w.workoutOrder)) throw new Error('duplicate_workout_order'); orders.add(w.workoutOrder);
+      for(const e of w.exercises){ if(!e || typeof e.id!=='string' || !e.id || !e.name) throw new Error('invalid_exercise'); }
+    }
+  };
   const save = async (nextSeq, extra={}) => {
+    validateSequence(nextSeq);
+    const existing = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
+    const backupId = 'program-backup-' + new Date().toISOString().replace(/[:.]/g,'-');
+    await firestoreSetUserDoc(accessToken, uid, backupId, {workoutSequence:existing.workoutSequence||[], profile:existing, createdAt:new Date().toISOString()});
     const n = Object.assign({}, profile, extra, {schemaVersion:2, workoutSequence:nextSeq});
-    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
-    return await firestoreGetUserDoc(accessToken, uid, 'profile');
+    try { await firestoreSetUserDoc(accessToken, uid, 'profile', n); }
+    catch(e){ await firestoreSetUserDoc(accessToken, uid, 'profile', existing).catch(()=>{}); throw e; }
+    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
+    if(!readback || JSON.stringify(readback.workoutSequence)!==JSON.stringify(nextSeq)){ await firestoreSetUserDoc(accessToken, uid, 'profile', existing).catch(()=>{}); throw new Error('workout_readback_failed'); }
+    return readback;
   };
   if(name === 'getNutritionTargets') return {mode:profile.nutritionMode || 'auto', targets:profile.targets || null, manualTargets:profile.manualTargets || null};
   if(name === 'updateNutritionTargets') {
@@ -110,7 +137,7 @@ async function executeCoachTool(name, input, accessToken, uid) {
     const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
     return {ok:!!readback && JSON.stringify(readback.targets) === JSON.stringify(n.targets), targets:readback && readback.targets};
   }
-  if(name === 'getActiveWorkoutProgram') return {workoutSequence:profile.workoutSequence || []};
+  if(name === 'getActiveWorkoutProgram') return {workoutSequence:seq, source:Array.isArray(profile.workoutSequence) && profile.workoutSequence.length ? 'workoutSequence' : (seq.length ? 'legacy-migrated' : 'empty')};
   if(name === 'getNextWorkout') {
     const last = profile.lastCompletedWorkout;
     const ordered = seq.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0));
@@ -148,11 +175,14 @@ async function executeCoachTool(name, input, accessToken, uid) {
   if(name==='replaceMealPlan'||name==='updateMeal'){const rb=await save(seq,{customMeals:input.meals||input.customMeals||profile.customMeals||{}}); return {ok:true,customMeals:rb.customMeals||{}};}
   if(name==='getNutritionHistory') return {history:profile.nutritionHistory||[]};
   if(name === 'replaceWorkoutProgram') {
-    if(!Array.isArray(input.workouts) || !input.workouts.length || input.workouts.some(w=>!w.workoutId || !Array.isArray(w.exercises))) throw new Error('invalid_workout_sequence');
-    const n = Object.assign({}, profile, {schemaVersion:2, workoutSequence:input.workouts, nextWorkout:input.workouts[0].workoutId});
-    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
-    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
-    return {ok:!!readback && Array.isArray(readback.workoutSequence) && readback.workoutSequence.length===input.workouts.length, count:readback?.workoutSequence?.length || 0};
+    const readback=await save(input.workouts,{nextWorkout:input.workouts[0].workoutId}); return {ok:true,count:readback.workoutSequence.length};
+  }
+  if(name === 'applyProgramTemplate') {
+    if(input.templateId !== 'body-recomposition-v1') throw new Error('unknown_template');
+    const template = BODY_TEMPLATE;
+    const next = input.applyTraining === false ? seq : template.workouts;
+    const extra = input.applyNutrition === false ? {} : {nutritionMode:'manual',targets:template.nutrition.targets,manualTargets:{water:2.5},foodBudget:template.nutrition.foodBudget,dietaryNotes:template.nutrition.dietaryNotes};
+    const readback=await save(next,extra); return {ok:true,templateId:input.templateId,workouts:readback.workoutSequence.length,entries:readback.workoutSequence.reduce((n,w)=>n+w.exercises.length,0),targets:readback.targets||null};
   }
   throw new Error('unsupported_tool');
 }
