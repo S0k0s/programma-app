@@ -495,6 +495,7 @@ Protein stays about 1.6-2.2 g/kg by goal. Prefer realistic Greek and Mediterrane
 `;
 
 async function handleAiProxy(body, cors, env) {
+  const traceId = (globalThis.crypto && globalThis.crypto.randomUUID) ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   const user = await verifyIdToken(body.idToken).catch(() => null);
   if (!user) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401, headers: cors });
@@ -566,29 +567,32 @@ async function handleAiProxy(body, cors, env) {
         'Content-Type': 'application/json',
         'x-api-key': env.ANTHROPIC_API_KEY,
         'anthropic-version': '2023-06-01',
+        'x-client-trace-id': traceId,
       },
       body: JSON.stringify(requestPayload),
     });
     let data = await anthropicRes.json();
-    for(let step=0; step<3 && data.stop_reason === 'tool_use'; step++){
+    const toolTrace = [];
+    for(let step=0; step<8 && data.stop_reason === 'tool_use'; step++){
       const toolBlocks = (data.content||[]).filter(b=>b.type==='tool_use');
+      if(!toolBlocks.length) throw new Error('tool_use_stop_without_tool_block');
       const results = [];
       for(const call of toolBlocks){
-        try { results.push({type:'tool_result',tool_use_id:call.id,content:JSON.stringify(await executeCoachTool(call.name, call.input||{}, accessToken, user.uid))}); }
-        catch(e){ results.push({type:'tool_result',tool_use_id:call.id,is_error:true,content:JSON.stringify({error:e.message||'tool_failed'})}); }
+        try { const result=await executeCoachTool(call.name, call.input||{}, accessToken, user.uid); toolTrace.push({step,name:call.name,status:'ok'}); results.push({type:'tool_result',tool_use_id:call.id,content:JSON.stringify(result)}); }
+        catch(e){ toolTrace.push({step,name:call.name,status:'error'}); results.push({type:'tool_result',tool_use_id:call.id,is_error:true,content:JSON.stringify({error:e.message||'tool_failed'})}); }
       }
       requestPayload.messages = messages.concat([{role:'assistant',content:data.content},{role:'user',content:results}]);
-      anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify(requestPayload)});
+      anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','x-client-trace-id':traceId},body:JSON.stringify(requestPayload)});
       data = await anthropicRes.json();
     }
-    console.log('ai_request_result', JSON.stringify({ phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
+    console.log('ai_request_result', JSON.stringify({ traceId, phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, blocks:(data.content||[]).map(b=>b.type), toolTrace, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
     if (!anthropicRes.ok) {
       return new Response(JSON.stringify({ error:'anthropic_error', message:data.error && data.error.message ? data.error.message : 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', provider:data.error || data }), { status: anthropicRes.status, headers: { 'Content-Type': 'application/json', ...cors } });
     }
     // Real token usage, so the per-message cost assumption can be checked in
     // the Worker logs (wrangler tail / Cloudflare dashboard).
     if (data.usage) console.log('ai_usage', JSON.stringify({ phase: body.phase || 'chat', tier, in: data.usage.input_tokens, out: data.usage.output_tokens }));
-    return new Response(JSON.stringify({ ...data, tier, limit: quota.limit, remaining: quota.remaining, viaCredit: !!quota.viaCredit, creditsRemaining: quota.creditsRemaining }), {
+    return new Response(JSON.stringify({ ...data, traceId, toolTrace, tier, limit: quota.limit, remaining: quota.remaining, viaCredit: !!quota.viaCredit, creditsRemaining: quota.creditsRemaining }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', ...cors },
     });

@@ -217,10 +217,42 @@
   .daypicker button{flex:none;min-width:120px;background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius-md);padding:12px;text-align:left;cursor:pointer;color:var(--text);position:relative;}
   .daypicker button .lbl{display:block;font-weight:800;font-size:14px;}
+  .daypicker button .sequence-number{display:block;color:var(--text-dim);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px;}
   .daypicker button .sub{display:block;font-size:11px;color:var(--text-dim);margin-top:3px;}
   .daypicker button.active{border-color:var(--lime);background:var(--surface2);}
   .daypicker button.active .lbl{color:var(--accent);}
   .daypicker button .donebadge{position:absolute;top:10px;right:12px;color:var(--success);font-size:13px;}
+  .sequence-panel{display:flex;flex-direction:column;gap:10px;margin:12px 0 16px;}
+  .sequence-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  .sequence-title{font-weight:800;font-size:14px;}
+  .sequence-status{font-size:12px;color:var(--text-dim);line-height:1.55;}
+  .sequence-actions,.sequence-manage-actions{display:flex;gap:7px;flex-wrap:wrap;}
+  .sequence-actions button,.sequence-manage-actions button,.sequence-template button,.sequence-editor button{border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text);padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer;}
+  .sequence-actions button.primary,.sequence-template button.primary,.sequence-editor button.primary{background:var(--lime);color:#101214;border-color:var(--lime);}
+  .sequence-actions button:disabled,.sequence-manage-actions button:disabled{opacity:.45;cursor:not-allowed;}
+  .sequence-manage{border-top:1px solid var(--line);padding-top:9px;}
+  .sequence-manage summary{font-size:12px;font-weight:800;color:var(--text-dim);cursor:pointer;}
+  .sequence-manage-actions{margin-top:9px;}
+  .sequence-template{border-top:1px solid var(--line);padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .sequence-template-title{font-size:12px;font-weight:800;}
+  .sequence-editor{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px;}
+  .sequence-editor.hidden{display:none;}
+  .sequence-editor label{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-dim);}
+  .sequence-editor input,.sequence-editor select{min-width:0;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px;font:inherit;}
+  .sequence-editor .sequence-name-input{flex:1;}
+  .sequence-exercise-rows{display:flex;flex-direction:column;gap:8px;}
+  .sequence-exercise-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(5,minmax(54px,.7fr)) auto;gap:6px;align-items:center;}
+  .sequence-exercise-row button{padding:7px 9px;}
+  .sequence-editor-note{font-size:11px;color:var(--text-dim);}
+  .sequence-editor-error{font-size:12px;color:var(--danger);min-height:1em;}
+  .sequence-editor-buttons{display:flex;justify-content:flex-end;gap:8px;}
+  .template-preview-dialog{width:min(94vw,680px);max-height:88vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;}
+  .template-preview-dialog h3{margin:0 0 10px;font-size:17px;}
+  .template-preview-workout{border-top:1px solid var(--line);padding:10px 0;font-size:12px;line-height:1.5;}
+  .template-preview-workout ol{margin:6px 0 0;padding-left:22px;color:var(--text-dim);}
+  .template-preview-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  .sequence-modal-close{float:right;border:0;background:transparent;color:var(--text-dim);font-size:22px;cursor:pointer;}
+  @media(max-width:540px){.sequence-exercise-row{grid-template-columns:1fr 1fr 1fr;}.sequence-exercise-row select{grid-column:1/-1;}.sequence-exercise-row button{grid-column:3;}.sequence-top{display:block;}.sequence-actions button{flex:1 1 44%;}}
 
   .exercise-card{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius-md);padding:14px;margin-bottom:10px;transition:opacity .25s ease;}
@@ -829,6 +861,41 @@
       </button>
     </div>
     <p class="src-note"><a href="https://www.who.int/publications/i/item/9789240015128" target="_blank" rel="noopener noreferrer">WHO [7]</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/" target="_blank" rel="noopener noreferrer">ACSM [9]</a><br><span data-i18n="src_note_training">General training templates, not injury treatment. Progress depends on technique and recovery.</span> <button type="button" class="linklike" data-open-sources data-i18n="src_link">See sources →</button></p>
+    <div class="profile-block sequence-panel" id="sequencePanel">
+      <div class="sequence-top"><div><div class="sequence-title" id="sequenceTitle">Workout sequence</div><div class="sequence-status" id="sequenceStatus" role="status" aria-live="polite"></div></div></div>
+      <div class="sequence-actions">
+        <button class="primary" type="button" id="sequenceStartBtn">Start next workout</button>
+        <button type="button" id="sequenceStartSelectedBtn">Start selected</button>
+        <button type="button" id="sequenceSkipBtn">Skip selected</button>
+        <button type="button" id="sequenceRepeatBtn">Repeat last</button>
+      </div>
+      <details class="sequence-manage" id="sequenceManage">
+        <summary id="sequenceManageSummary">Manage workouts</summary>
+        <div class="sequence-manage-actions">
+          <button type="button" id="sequenceAddBtn">Add workout</button>
+          <button type="button" id="sequenceEditBtn">Edit selected</button>
+          <button type="button" id="sequenceMoveUpBtn" aria-label="Move workout earlier">↑</button>
+          <button type="button" id="sequenceMoveDownBtn" aria-label="Move workout later">↓</button>
+          <button type="button" id="sequenceDeleteBtn">Delete selected</button>
+        </div>
+      </details>
+      <div class="sequence-editor hidden" id="sequenceEditor" aria-label="Workout editor">
+        <label><span id="sequenceNameLabel">Workout name</span><input id="sequenceWorkoutName" class="sequence-name-input" maxlength="80"></label>
+        <label><input id="sequenceOptional" type="checkbox"><span id="sequenceOptionalLabel">Optional workout</span></label>
+        <div id="sequenceExerciseRows" class="sequence-exercise-rows"></div>
+        <div class="sequence-editor-note" id="sequenceEditorNote">Each exercise keeps its own sets, reps or duration, rest, weight and RIR.</div>
+        <div class="sequence-manage-actions"><select id="sequenceExercisePicker" aria-label="Choose an exercise"></select><button type="button" id="sequenceAddExerciseBtn">Add exercise</button></div>
+        <div id="sequenceEditorError" class="sequence-editor-error" role="alert"></div>
+        <div class="sequence-editor-buttons"><button type="button" id="sequenceCancelEditBtn">Cancel</button><button type="button" class="primary" id="sequenceSaveBtn">Save workout</button></div>
+      </div>
+      <div class="sequence-template">
+        <div><div class="sequence-template-title" id="sequenceTemplateTitle">Body Recomposition template</div><div class="sequence-editor-note" id="sequenceTemplateNote">Preview before applying. Existing history and body weight are preserved.</div></div>
+        <div class="sequence-manage-actions"><button type="button" id="previewTemplateBtn">Preview program</button><button type="button" id="restorePreviousProgramBtn" class="hidden">Restore previous</button></div>
+      </div>
+    </div>
+    <div class="modal-overlay hidden" id="templatePreviewModal" role="dialog" aria-modal="true" aria-labelledby="templatePreviewHeading">
+      <div class="template-preview-dialog"><button class="sequence-modal-close" type="button" id="templatePreviewCloseBtn" aria-label="Close">×</button><div id="templatePreviewContent"></div></div>
+    </div>
     <div class="daypicker" id="daypicker"></div>
     <div id="exerciseList"></div>
     <div class="finishbar">
@@ -860,6 +927,14 @@
         <button class="primary" type="button" id="saveManualTargets">Save targets</button>
       </div>
       <div id="manualTargetsWarning" class="prefill-note" role="status"></div>
+    </div>
+    <div class="profile-block" id="nutritionPlanSettings">
+      <label id="foodBudgetLabel" for="foodBudgetInput" style="font-size:12px;color:var(--text-dim);font-weight:700;">Monthly food budget (€)</label>
+      <input id="foodBudgetInput" type="number" min="0" max="10000" step="1" inputmode="decimal" style="width:100%;margin:5px 0 10px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;">
+      <label id="dietaryNotesLabel" for="dietaryNotesInput" style="font-size:12px;color:var(--text-dim);font-weight:700;">Dietary preferences and restrictions</label>
+      <textarea id="dietaryNotesInput" rows="3" maxlength="500" style="width:100%;margin:5px 0 10px;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;resize:vertical;"></textarea>
+      <button class="primary" type="button" id="saveNutritionPreferences">Save nutrition preferences</button>
+      <div id="nutritionPreferencesStatus" class="prefill-note" role="status"></div>
     </div>
     <p class="src-note"><span class="target-source-links"><a href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noopener noreferrer">Mifflin–St Jeor [1]</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/" target="_blank" rel="noopener noreferrer">ISSN [4]</a> · <a href="https://www.ncbi.nlm.nih.gov/books/NBK208874/" target="_blank" rel="noopener noreferrer">IOM [6]</a><br></span><span data-i18n="src_note_targets">Targets are estimates from standard formulas, not medical advice.</span> <button type="button" class="linklike" data-open-sources data-i18n="src_link">See sources →</button></p>
     <div class="nutri-progress" id="nutriProgress"></div>
@@ -1048,7 +1123,15 @@ const COACH_CAPABILITIES_URL = WORKER_URL + '/capabilities';
 let liveCoachCapabilities = null;
 fetch(COACH_CAPABILITIES_URL, {headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(c=>{ liveCoachCapabilities=c; }).catch(()=>{});
 let RUNTIME_EXERCISE_LIBRARY = null;
-fetch('lib/exercise-library.json').then(r=>r.ok?r.json():null).then(lib=>{ RUNTIME_EXERCISE_LIBRARY=lib; }).catch(()=>{});
+let RUNTIME_PROGRAM_TEMPLATE = null;
+const PROGRAM_MIGRATION_BACKUP_KEY = 'program-migration-backup-v1';
+const RUNTIME_PROGRAM_DATA_READY = Promise.all([
+  fetch('lib/exercise-library.json').then(r=>r.ok?r.json():null),
+  fetch('program_templates/body-recomposition-v1.json').then(r=>r.ok?r.json():null)
+]).then(([library,template])=>{
+  RUNTIME_EXERCISE_LIBRARY=library;
+  RUNTIME_PROGRAM_TEMPLATE=template;
+}).catch(()=>{});
 // Apple and Google stay in the page. Turn this on only after both providers
 // are enabled in Firebase Auth and Sign in with Apple is on the App ID.
 const SOCIAL_AUTH_ENABLED = false;
@@ -2312,8 +2395,9 @@ async function onAccessApproved(){
   try{
     const res = await storage.get('profile');
     if(authEpoch !== epochAtStart) return;
-    profile = migrateProfile(JSON.parse(res.value));
-    if(profile) await storage.set('profile', JSON.stringify(profile));
+    const rawProfile=res.value;
+    profile = migrateProfile(JSON.parse(rawProfile));
+    if(profile) profile=await migrateStoredWorkoutProgram(profile,rawProfile,epochAtStart);
   }catch(e){ profile = null; }
   if(authEpoch !== epochAtStart) return; // a newer sign-in/out happened while this was loading
   if(!profile){
@@ -2333,7 +2417,8 @@ const CATS = {
   shoulders:{color:'#D9A441'},
   arms:{color:'#8FB8F3'},
   legs:{color:'#E08A5B'},
-  core:{color:'#B9BDC4'}
+  core:{color:'#B9BDC4'},
+  cardio:{color:'#7CC7D9'}
 };
 
 function svg(inner){ return `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`; }
@@ -2664,8 +2749,34 @@ function migrateProfile(profile){
   return profile;
 }
 
+function buildDefaultWorkoutSequence(profile){
+  const base = TEMPLATES[(profile && profile.splitKey)] || TEMPLATES.gym_upperLower4;
+  return Object.keys(base).map((id,i)=>{
+    const day = personalizeDay(base[id], profile || defaultProfile(), id);
+    return { workoutId:id, legacyKey:id, workoutName:L2(base[id].label), workoutOrder:i+1, exercises:day.exercises, isOptional:false };
+  });
+}
+
+async function migrateStoredWorkoutProgram(profile,rawProfile,epochAtStart){
+  const migrated=AppCore.migrateWorkoutSequence(profile,buildDefaultWorkoutSequence(profile));
+  const serialized=JSON.stringify(migrated);
+  if(serialized===rawProfile) return migrated;
+  const user=currentUser;
+  if(!user || epochAtStart!==authEpoch) return migrated;
+  try{
+    await writeProfileTransaction(serialized,rawProfile,epochAtStart,user,{ownerUid:user.uid,createdAt:new Date().toISOString(),profile:JSON.parse(rawProfile)},PROGRAM_MIGRATION_BACKUP_KEY);
+    if(epochAtStart!==authEpoch || currentUser!==user) return migrated;
+    const readback=await storage.get('profile');
+    if(readback.value!==serialized) throw new Error('migration_readback_mismatch');
+    return migrated;
+  }catch(e){
+    console.error('workout program migration was not verified',e);
+    return migrated;
+  }
+}
+
 function applyProfile(profile){
-  currentProfile = AppCore.migrateWorkoutSequence(profile);
+  currentProfile = AppCore.migrateWorkoutSequence(profile, buildDefaultWorkoutSequence(profile || defaultProfile()));
   profile = currentProfile;
   const versionEl = document.getElementById('appVersionInfo');
   if(versionEl) versionEl.textContent = `Frontend ${APP_VERSION} · Build ${APP_COMMIT} · Backend programma-ai · AI policy ${AI_POLICY_VERSION}`;
@@ -2679,16 +2790,17 @@ function applyProfile(profile){
   // already chosen deliberately for this person in a real conversation.
   DAYS = {};
   const sourceDays = Array.isArray(profile.workoutSequence) && profile.workoutSequence.length
-    ? Object.fromEntries(profile.workoutSequence.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0)).map((w,i)=>[w.workoutId || `workout${i+1}`, {label:w.workoutName || `Workout ${i+1}`, sub:w.isOptional?'Optional':'', exercises:w.exercises||[]}]))
+    ? Object.fromEntries(profile.workoutSequence.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0)).map((w,i)=>[w.workoutId || `workout${i+1}`, {label:w.workoutName || `Workout ${i+1}`, sub:w.isOptional?'Optional':'', exercises:w.exercises||[], isOptional:w.isOptional===true}]))
     : base;
   Object.keys(sourceDays).forEach(key=>{
     const source = sourceDays[key];
-    const custom = profile.workoutSequence ? source.exercises : (profile.customDays && profile.customDays[key]);
+    const custom = source.exercises;
     const customRepaired = custom ? AppCore.repairSession(custom, { dayKey: key, experience: profile.experience, trainingLocation: profile.trainingLocation }).exercises : null;
-    DAYS[key] = customRepaired ? { label: source.label, sub: source.sub, exercises: customRepaired } : personalizeDay(source, profile, key);
+    DAYS[key] = customRepaired ? { label: source.label, sub: source.sub, exercises: customRepaired, isOptional:source.isOptional===true } : personalizeDay(source, profile, key);
   });
-  currentDay = Object.keys(DAYS)[0];
+  if(!DAYS[currentDay]) currentDay = (profile.nextWorkout && DAYS[profile.nextWorkout]) ? profile.nextWorkout : Object.keys(DAYS)[0];
   buildDayPicker();
+  renderSequenceUI();
   renderTargets();
   renderNutritionProgress();
   renderTrainingTips();
@@ -2703,16 +2815,431 @@ function applyProfile(profile){
 
 function buildDayPicker(){
   daypickerEl.innerHTML = '';
-  Object.keys(DAYS).forEach(key=>{
+  Object.keys(DAYS).forEach((key,index)=>{
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.day = key;
-    b.innerHTML = `<span class="lbl">${L2(DAYS[key].label)}</span><span class="sub">${L2(DAYS[key].sub)}</span><span class="donebadge" style="display:none">✓</span>`;
-    b.addEventListener('click', ()=>{ currentDay = key; renderDayButtons(); renderExercises(); renderDashboard(); });
+    b.setAttribute('aria-pressed', String(key===currentDay));
+    b.innerHTML = `<span class="sequence-number">${sequenceText('Workout','Προπόνηση')} ${index+1}</span><span class="lbl">${escapeHtml(L2(DAYS[key].label))}</span><span class="sub">${escapeHtml(L2(DAYS[key].sub))}</span><span class="donebadge" style="display:none">✓</span>`;
+    b.addEventListener('click', ()=>{ currentDay = key; renderDayButtons(); renderExercises(); renderDashboard(); renderSequenceUI(); });
     daypickerEl.appendChild(b);
   });
   renderDayButtons();
 }
+
+let sequenceEditingWorkoutId = null;
+let sequenceCreatingWorkout = false;
+const PROGRAM_BACKUP_KEY = 'program-template-backup-v1';
+function sequenceText(en,el){ return lang==='el' ? el : en; }
+function activeWorkoutSequence(){
+  if(currentProfile && Array.isArray(currentProfile.workoutSequence) && currentProfile.workoutSequence.length){
+    return currentProfile.workoutSequence.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0));
+  }
+  return Object.keys(DAYS).map((id,i)=>({workoutId:id,workoutName:L2(DAYS[id].label),workoutOrder:i+1,isOptional:DAYS[id].isOptional===true,exercises:(DAYS[id].exercises||[]).map(ex=>Object.assign({},ex))}));
+}
+function workoutById(sequence,id){ return (sequence||[]).find(w=>w.workoutId===id)||null; }
+function sequenceNextId(profile,sequence){
+  const stored = profile && profile.nextWorkout;
+  if(stored && (sequence||[]).some(w=>w.workoutId===stored && !w.isOptional)) return stored;
+  const next = AppCore.nextWorkout(sequence, profile && profile.lastCompletedWorkout);
+  return next ? next.workoutId : null;
+}
+function exerciseCategory(record){
+  const muscles=(record && record.primaryMuscles||[]).map(x=>String(x).toLowerCase());
+  if(record && record.tracking==='cardio') return 'cardio';
+  if(muscles.some(x=>x==='chest')) return 'chest';
+  if(muscles.some(x=>x==='back')) return 'back';
+  if(muscles.some(x=>x==='shoulders')) return 'shoulders';
+  if(muscles.some(x=>x==='legs'||x==='quads'||x==='hamstrings'||x==='glutes'||x==='calves')) return 'legs';
+  if(muscles.some(x=>x==='arms'||x==='biceps'||x==='triceps'||x==='forearms')) return 'arms';
+  return 'core';
+}
+function runtimeExerciseRecord(reference){
+  const lib=RUNTIME_EXERCISE_LIBRARY;
+  const id=AppCore.canonicalExerciseId(reference,lib);
+  return id ? lib.exercises.find(ex=>ex.id===id) : null;
+}
+function canonicalExerciseFromDose(reference,dose){
+  const row=Object.assign({},dose||{});
+  const record=runtimeExerciseRecord(reference);
+  if(!record) return null;
+  const out={id:record.id,name:record.name||record.id,sets:Number(row.sets)||3,reps:String(row.reps||((record.tracking==='duration'||record.tracking==='cardio')?'20 min':'8-12')),rest:row.rest===0?0:(Number(row.rest)||60),cat:exerciseCategory(record),tracking:record.tracking};
+  ['durationSec','weight','targetWeight','rir'].forEach(key=>{ if(row[key]!==undefined) out[key]=row[key]; });
+  if(row.weightKg!==undefined && out.targetWeight===undefined) out.targetWeight=row.weightKg;
+  return out;
+}
+function canonicalTemplateWorkouts(validated){
+  return validated.workouts.map(w=>({
+    workoutId:w.workoutId,workoutName:w.workoutName,workoutOrder:w.workoutOrder,isOptional:w.isOptional===true,
+    exercises:w.exercises.map(ex=>canonicalExerciseFromDose(ex.id,ex))
+  }));
+}
+async function ensureProgramData(){
+  await RUNTIME_PROGRAM_DATA_READY;
+  if(!RUNTIME_EXERCISE_LIBRARY || !RUNTIME_PROGRAM_TEMPLATE) throw new Error(sequenceText('Program files could not be loaded.','Δεν φορτώθηκαν τα αρχεία του προγράμματος.'));
+  return {library:RUNTIME_EXERCISE_LIBRARY,template:RUNTIME_PROGRAM_TEMPLATE};
+}
+function renderSequenceUI(){
+  const sequence=activeWorkoutSequence();
+  const status=document.getElementById('sequenceStatus');
+  if(!status) return;
+  document.getElementById('sequenceTitle').textContent=sequenceText('Workout sequence','Σειρά προπονήσεων');
+  document.getElementById('sequenceManageSummary').textContent=sequenceText('Manage workouts','Διαχείριση προπονήσεων');
+  document.getElementById('sequenceStartBtn').textContent=sequenceText('Start next workout','Έναρξη επόμενης');
+  document.getElementById('sequenceStartSelectedBtn').textContent=sequenceText('Start selected','Έναρξη επιλεγμένης');
+  document.getElementById('sequenceSkipBtn').textContent=sequenceText('Skip selected','Παράλειψη επιλεγμένης');
+  document.getElementById('sequenceRepeatBtn').textContent=sequenceText('Repeat last','Επανάληψη τελευταίας');
+  document.getElementById('sequenceAddBtn').textContent=sequenceText('Add workout','Προσθήκη προπόνησης');
+  document.getElementById('sequenceEditBtn').textContent=sequenceText('Edit selected','Επεξεργασία επιλεγμένης');
+  document.getElementById('sequenceDeleteBtn').textContent=sequenceText('Delete selected','Διαγραφή επιλεγμένης');
+  document.getElementById('sequenceTemplateTitle').textContent=sequenceText('Body Recomposition template','Πρόγραμμα αναδόμησης σώματος');
+  document.getElementById('sequenceTemplateNote').textContent=sequenceText('Preview before applying. Existing history and body weight are preserved.','Δες την προεπισκόπηση πριν την εφαρμογή. Το ιστορικό και το σωματικό βάρος διατηρούνται.');
+  document.getElementById('previewTemplateBtn').textContent=sequenceText('Preview program','Προεπισκόπηση');
+  document.getElementById('restorePreviousProgramBtn').textContent=sequenceText('Restore previous','Επαναφορά προηγούμενου');
+  const nextId=sequenceNextId(currentProfile,sequence);
+  const last=workoutById(sequence,currentProfile && currentProfile.lastCompletedWorkout);
+  const next=workoutById(sequence,nextId);
+  const cycle=Math.max(1,Number(currentProfile && currentProfile.currentCycle)||1);
+  const doneInCycle=new Set((currentProfile && currentProfile.completionHistory||[]).filter(x=>Number(x.cycle)===cycle && sequence.some(w=>w.workoutId===x.workoutId && !w.isOptional)).map(x=>x.workoutId)).size;
+  const required=sequence.filter(w=>!w.isOptional).length;
+  const optional=sequence.find(w=>w.workoutId===currentDay && w.isOptional);
+  const optionalTag=optional?sequenceText(' · optional',' · προαιρετική'):'';
+  status.innerHTML=`${sequenceText('Cycle','Κύκλος')} ${cycle}: ${doneInCycle}/${required} ${sequenceText('required workouts completed','βασικές προπονήσεις ολοκληρώθηκαν')}<br>${sequenceText('Last completed','Τελευταία ολοκληρωμένη')}: ${last?escapeHtml(last.workoutName):sequenceText('None yet','Καμία ακόμη')}<br>${sequenceText('Next suggested','Επόμενη προτεινόμενη')}: ${next?escapeHtml(next.workoutName):sequenceText('None','Καμία')} · ${sequenceText('Selected','Επιλεγμένη')}: ${escapeHtml((workoutById(sequence,currentDay)||{}).workoutName||'—')}${optionalTag}`;
+  const index=sequence.findIndex(w=>w.workoutId===currentDay);
+  const up=document.getElementById('sequenceMoveUpBtn'),down=document.getElementById('sequenceMoveDownBtn');
+  if(up) up.disabled=index<=0;
+  if(down) down.disabled=index<0||index>=sequence.length-1;
+  const del=document.getElementById('sequenceDeleteBtn');
+  if(del) del.disabled=sequence.length<=1;
+  const restore=document.getElementById('restorePreviousProgramBtn');
+  if(restore && currentUser && document.getElementById('sequencePanel').dataset.backupCheckedUid!==currentUser.uid){
+    document.getElementById('sequencePanel').dataset.backupCheckedUid=currentUser.uid;
+    storage.get(PROGRAM_BACKUP_KEY).then(()=>{restore.classList.remove('hidden');}).catch(()=>{restore.classList.add('hidden');});
+  }
+}
+async function writeProfileTransaction(serialized,expectedSerialized,epochAtStart,user,backupRecord,backupKey){
+  if(!user || currentUser!==user || epochAtStart!==authEpoch) throw new Error('profile_session_changed');
+  const dataRef=db.collection('users').doc(user.uid).collection('data');
+  const profileRef=dataRef.doc('profile');
+  const backupRef=backupKey?dataRef.doc(backupKey):null;
+  await db.runTransaction(async tx=>{
+    const reads=[tx.get(profileRef)];
+    if(backupRef) reads.push(tx.get(backupRef));
+    const results=await Promise.all(reads);
+    const profileSnapshot=results[0];
+    if(!profileSnapshot.exists || profileSnapshot.data().value!==expectedSerialized) throw new Error('profile_conflict');
+    if(backupRef){
+      const backupSnapshot=results[1];
+      if(backupSnapshot.exists){
+        const existing=JSON.parse(backupSnapshot.data().value);
+        if(existing.ownerUid!==user.uid || !existing.profile) throw new Error('profile_backup_invalid');
+      }else if(backupRecord){
+        tx.set(backupRef,{value:JSON.stringify(backupRecord)});
+      }
+    }
+    tx.set(profileRef,{value:serialized});
+  });
+}
+async function persistVerifiedProfile(next,epochAtStart){
+  const user=currentUser;
+  if(!user || !currentProfile || epochAtStart!==authEpoch) return false;
+  const expectedSerialized=JSON.stringify(currentProfile);
+  const serialized=JSON.stringify(next);
+  await writeProfileTransaction(serialized,expectedSerialized,epochAtStart,user);
+  if(epochAtStart!==authEpoch || currentUser!==user) return false;
+  const readBack=await storage.get('profile');
+  if(epochAtStart!==authEpoch || currentUser!==user) return false;
+  if(readBack.value!==serialized) throw new Error('profile_conflict_or_readback_mismatch');
+  currentProfile=next;
+  applyProfile(next);
+  return true;
+}
+function selectedSequenceWorkout(){ return workoutById(activeWorkoutSequence(),currentDay); }
+async function startSelectedWorkout(id,isRepeat){
+  const sequence=activeWorkoutSequence();
+  const chosen=id||currentDay;
+  if(!workoutById(sequence,chosen)) return false;
+  currentDay=chosen; renderDayButtons(); renderExercises(); renderDashboard(); renderSequenceUI();
+  const next=Object.assign({},currentProfile,{activeWorkoutId:chosen,activeWorkoutStartedAt:new Date().toISOString(),activeWorkoutIsRepeat:isRepeat===true});
+  try{
+    if(!(await persistVerifiedProfile(next,authEpoch))) return false;
+    document.getElementById('exerciseList').scrollIntoView({behavior:'smooth',block:'start'});
+    return true;
+  }catch(e){ console.error('workout start save failed',e); await customAlert(sequenceText('Could not start the workout because it was not saved.','Δεν ξεκίνησε η προπόνηση, επειδή δεν αποθηκεύτηκε.')); return false; }
+}
+async function startRecommendedWorkout(){
+  const sequence=activeWorkoutSequence();
+  const id=sequenceNextId(currentProfile,sequence);
+  return id ? startSelectedWorkout(id) : false;
+}
+async function skipSelectedWorkout(){
+  const sequence=activeWorkoutSequence();
+  const workout=workoutById(sequence,currentDay);
+  const required=sequence.filter(w=>!w.isOptional);
+  if(!workout||!required.length) return false;
+  let nextId=sequenceNextId(currentProfile,sequence);
+  if(!workout.isOptional){
+    nextId=AppCore.advanceWorkoutCursor(sequence,currentDay,currentProfile.currentCycle).nextWorkout;
+  }
+  if(!nextId) return false;
+  const next=Object.assign({},currentProfile,{nextWorkout:nextId,lastSkippedWorkout:currentDay});
+  delete next.activeWorkoutId; delete next.activeWorkoutStartedAt; delete next.activeWorkoutIsRepeat;
+  currentDay=nextId;
+  try{const ok=await persistVerifiedProfile(next,authEpoch); if(ok) await customAlert(sequenceText('Skipped. Your cycle is ready for the next workout.','Παραλείφθηκε. Μπορείς να ξεκινήσεις την επόμενη προπόνηση του κύκλου.')); return ok;}
+  catch(e){console.error('workout skip save failed',e);return false;}
+}
+async function repeatLastWorkout(){
+  const id=currentProfile && currentProfile.lastCompletedWorkout;
+  if(!id || !workoutById(activeWorkoutSequence(),id)){ await customAlert(sequenceText('There is no completed workout to repeat yet.','Δεν υπάρχει ακόμη ολοκληρωμένη προπόνηση για επανάληψη.')); return false; }
+  return startSelectedWorkout(id,true);
+}
+async function recordSequenceCompletion(workoutId){
+  const sequence=activeWorkoutSequence();
+  const workout=workoutById(sequence,workoutId);
+  if(!workout || !currentProfile) return false;
+  const beforeCycle=Math.max(1,Number(currentProfile.currentCycle)||1);
+  const isRepeat=currentProfile.activeWorkoutIsRepeat===true;
+  const next=Object.assign({},currentProfile,{lastCompletedWorkout:workoutId,completionHistory:(currentProfile.completionHistory||[]).concat([{workoutId:workoutId,completedAt:new Date().toISOString(),cycle:beforeCycle,isRepeat:isRepeat}]).slice(-500)});
+  if(!workout.isOptional && !isRepeat){
+    const cursor=AppCore.advanceWorkoutCursor(sequence,workoutId,beforeCycle);
+    next.nextWorkout=cursor.nextWorkout;
+    next.currentCycle=cursor.currentCycle;
+  }
+  delete next.activeWorkoutId; delete next.activeWorkoutStartedAt; delete next.activeWorkoutIsRepeat;
+  try{return await persistVerifiedProfile(next,authEpoch);}catch(e){console.error('sequence completion save failed',e);return false;}
+}
+function renderExercisePicker(){
+  const picker=document.getElementById('sequenceExercisePicker');
+  if(!picker) return;
+  picker.innerHTML='';
+  const list=RUNTIME_EXERCISE_LIBRARY && RUNTIME_EXERCISE_LIBRARY.exercises || [];
+  list.forEach(ex=>{
+    const opt=document.createElement('option'); opt.value=ex.id; opt.textContent=L2(ex.name)||ex.id; picker.appendChild(opt);
+  });
+  if(!list.length){const opt=document.createElement('option');opt.value='';opt.textContent=sequenceText('Exercise library unavailable','Η βιβλιοθήκη ασκήσεων δεν είναι διαθέσιμη');picker.appendChild(opt);}
+}
+function editorExerciseOptions(selected,existing){
+  const list=RUNTIME_EXERCISE_LIBRARY && RUNTIME_EXERCISE_LIBRARY.exercises || [];
+  let html=list.map(ex=>`<option value="${escapeHtml(ex.id)}"${ex.id===selected?' selected':''}>${escapeHtml(L2(ex.name)||ex.id)}</option>`).join('');
+  if(selected && !list.some(ex=>ex.id===selected)) html=`<option value="${escapeHtml(selected)}" selected>${escapeHtml(L2(existing && existing.name)||selected)} · ${sequenceText('saved exercise','αποθηκευμένη άσκηση')}</option>`+html;
+  return html;
+}
+function renderExerciseEditorRows(rows){
+  const holder=document.getElementById('sequenceExerciseRows');
+  holder.innerHTML='';
+  (rows||[]).forEach(ex=>{
+    const row=document.createElement('div'); row.className='sequence-exercise-row';
+    row.innerHTML=`<select data-field="id" aria-label="${sequenceText('Exercise','Άσκηση')}">${editorExerciseOptions(ex.id,ex)}</select><input data-field="sets" type="number" min="1" max="10" value="${Number(ex.sets)||3}" aria-label="${sequenceText('Sets','Σετ')}"><input data-field="reps" type="text" maxlength="20" value="${escapeHtml(L2(ex.reps))}" aria-label="${sequenceText('Reps or duration','Επαναλήψεις ή διάρκεια')}"><input data-field="rest" type="number" min="0" max="300" value="${ex.rest===0?0:(Number(ex.rest)||60)}" aria-label="${sequenceText('Rest seconds','Διάλειμμα σε δευτερόλεπτα')}"><input data-field="weight" type="number" min="0" max="500" step="0.5" value="${ex.targetWeight!=null?Number(ex.targetWeight):''}" placeholder="kg" aria-label="${sequenceText('Target weight kg','Βάρος στόχος σε κιλά')}"><input data-field="rir" type="number" min="0" max="10" value="${ex.rir!=null?Number(ex.rir):''}" placeholder="RIR" aria-label="RIR"><button type="button" data-remove-exercise aria-label="${sequenceText('Remove exercise','Αφαίρεση άσκησης')}">×</button>`;
+    row.querySelector('[data-remove-exercise]').addEventListener('click',()=>row.remove());
+    holder.appendChild(row);
+  });
+}
+async function openSequenceEditor(workout,isNew){
+  await RUNTIME_PROGRAM_DATA_READY;
+  sequenceCreatingWorkout=!!isNew;
+  sequenceEditingWorkoutId=workout && workout.workoutId || null;
+  document.getElementById('sequenceWorkoutName').value=workout?workout.workoutName:'';
+  document.getElementById('sequenceNameLabel').textContent=sequenceText('Workout name','Όνομα προπόνησης');
+  document.getElementById('sequenceOptional').checked=!!(workout&&workout.isOptional);
+  document.getElementById('sequenceOptionalLabel').textContent=sequenceText('Optional workout','Προαιρετική προπόνηση');
+  document.getElementById('sequenceEditorNote').textContent=sequenceText('Each exercise keeps its own sets, reps or duration, rest, target weight and RIR.','Κάθε άσκηση διατηρεί σετ, επαναλήψεις ή διάρκεια, διάλειμμα, βάρος στόχο και RIR.');
+  document.getElementById('sequenceAddExerciseBtn').textContent=sequenceText('Add exercise','Προσθήκη άσκησης');
+  document.getElementById('sequenceCancelEditBtn').textContent=sequenceText('Cancel','Άκυρο');
+  document.getElementById('sequenceSaveBtn').textContent=sequenceText('Save workout','Αποθήκευση');
+  renderExercisePicker();
+  renderExerciseEditorRows(workout&&workout.exercises||[]);
+  document.getElementById('sequenceEditorError').textContent='';
+  document.getElementById('sequenceEditor').classList.remove('hidden');
+  document.getElementById('sequenceWorkoutName').focus();
+}
+function closeSequenceEditor(){
+  document.getElementById('sequenceEditor').classList.add('hidden');
+  document.getElementById('sequenceEditorError').textContent='';
+  sequenceEditingWorkoutId=null; sequenceCreatingWorkout=false;
+}
+async function saveSequenceEditor(){
+  const error=document.getElementById('sequenceEditorError');
+  const name=document.getElementById('sequenceWorkoutName').value.trim();
+  const rows=Array.from(document.getElementById('sequenceExerciseRows').children);
+  if(!name){error.textContent=sequenceText('Enter a workout name.','Συμπλήρωσε όνομα προπόνησης.');return false;}
+  if(!rows.length){error.textContent=sequenceText('Add at least one exercise.','Πρόσθεσε τουλάχιστον μία άσκηση.');return false;}
+  const sequence=activeWorkoutSequence();
+  const current=workoutById(sequence,sequenceEditingWorkoutId);
+  const exercises=[];
+  for(const row of rows){
+    const id=row.querySelector('[data-field="id"]').value;
+    const sets=Number(row.querySelector('[data-field="sets"]').value);
+    const reps=row.querySelector('[data-field="reps"]').value.trim();
+    const rest=Number(row.querySelector('[data-field="rest"]').value);
+    const weightRaw=row.querySelector('[data-field="weight"]').value;
+    const rirRaw=row.querySelector('[data-field="rir"]').value;
+    if(!id || !Number.isInteger(sets) || sets<1 || sets>10 || !reps || reps.length>20 || !Number.isFinite(rest) || rest<0 || rest>300 || (weightRaw!=='' && (!Number.isFinite(Number(weightRaw))||Number(weightRaw)<0||Number(weightRaw)>500)) || (rirRaw!=='' && (!Number.isFinite(Number(rirRaw))||Number(rirRaw)<0||Number(rirRaw)>10))){error.textContent=sequenceText('Check exercise, sets, reps/duration, rest, weight and RIR values.','Έλεγξε άσκηση, σετ, επαναλήψεις/διάρκεια, διάλειμμα, βάρος και RIR.');return false;}
+    const previous=(current && current.exercises||[]).find(ex=>ex.id===id)||{};
+    const canonical=canonicalExerciseFromDose(id,{...previous,sets,reps,rest,targetWeight:weightRaw===''?undefined:Number(weightRaw),rir:rirRaw===''?undefined:Number(rirRaw)});
+    const saved=canonical || Object.assign({},previous,{id:id,sets:sets,reps:reps,rest:rest});
+    if(weightRaw==='') delete saved.targetWeight; else saved.targetWeight=Number(weightRaw);
+    if(rirRaw==='') delete saved.rir; else saved.rir=Number(rirRaw);
+    exercises.push(saved);
+  }
+  const nextSequence=sequence.slice();
+  if(sequenceCreatingWorkout){
+    const workoutId='workout-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+    nextSequence.push({workoutId,workoutName:name,workoutOrder:nextSequence.length+1,isOptional:document.getElementById('sequenceOptional').checked,exercises:exercises});
+  } else {
+    const index=nextSequence.findIndex(w=>w.workoutId===sequenceEditingWorkoutId);
+    if(index<0){error.textContent=sequenceText('This workout is no longer in the sequence. Reload and try again.','Αυτή η προπόνηση δεν υπάρχει πια στη σειρά. Φόρτωσε ξανά και δοκίμασε.');return false;}
+    nextSequence[index]=Object.assign({},nextSequence[index],{workoutName:name,isOptional:document.getElementById('sequenceOptional').checked,exercises:exercises});
+  }
+  nextSequence.forEach((w,i)=>w.workoutOrder=i+1);
+  const next=Object.assign({},currentProfile,{workoutSequence:nextSequence,schemaVersion:3,workoutSequenceVersion:1});
+  if(!next.nextWorkout || !nextSequence.some(w=>w.workoutId===next.nextWorkout&&!w.isOptional)) next.nextWorkout=(nextSequence.find(w=>!w.isOptional)||{}).workoutId||null;
+  try{
+    const ok=await persistVerifiedProfile(next,authEpoch);
+    if(!ok){error.textContent=sequenceText('The workout was not saved. Check your sign-in and connection.','Δεν αποθηκεύτηκε η προπόνηση. Έλεγξε σύνδεση και είσοδο.');return false;}
+    if(sequenceCreatingWorkout) currentDay=nextSequence[nextSequence.length-1].workoutId;
+    closeSequenceEditor(); applyProfile(next); renderExercises(); renderDashboard();
+    return true;
+  }catch(e){console.error('sequence save failed',e);error.textContent=sequenceText('The workout could not be saved and verified.','Δεν έγινε δυνατή η αποθήκευση και επαλήθευση της προπόνησης.');return false;}
+}
+async function moveSelectedWorkout(offset){
+  const sequence=activeWorkoutSequence();
+  const index=sequence.findIndex(w=>w.workoutId===currentDay),target=index+offset;
+  if(index<0||target<0||target>=sequence.length) return false;
+  [sequence[index],sequence[target]]=[sequence[target],sequence[index]];
+  sequence.forEach((w,i)=>w.workoutOrder=i+1);
+  const next=Object.assign({},currentProfile,{workoutSequence:sequence});
+  try{return await persistVerifiedProfile(next,authEpoch);}catch(e){console.error('sequence reorder failed',e);return false;}
+}
+async function deleteSelectedWorkout(){
+  const sequence=activeWorkoutSequence(),index=sequence.findIndex(w=>w.workoutId===currentDay);
+  if(index<0||sequence.length<=1) return false;
+  const confirm=await customConfirm(sequenceText('Delete this workout from the program? Exercise history and body measurements stay saved.','Να αφαιρεθεί αυτή η προπόνηση από το πρόγραμμα; Το ιστορικό ασκήσεων και οι μετρήσεις θα διατηρηθούν.'),{dangerous:true});
+  if(!confirm) return false;
+  sequence.splice(index,1); sequence.forEach((w,i)=>w.workoutOrder=i+1);
+  const next=Object.assign({},currentProfile,{workoutSequence:sequence});
+  if(next.nextWorkout===currentDay) next.nextWorkout=(sequence.find(w=>!w.isOptional)||sequence[0]).workoutId;
+  currentDay=sequence[Math.min(index,sequence.length-1)].workoutId;
+  try{const ok=await persistVerifiedProfile(next,authEpoch);if(ok){renderExercises();renderDashboard();}return ok;}catch(e){console.error('sequence delete failed',e);return false;}
+}
+function renderTemplatePreview(validated,template){
+  const content=document.getElementById('templatePreviewContent');
+  const workouts=canonicalTemplateWorkouts(validated);
+  const list=workouts.map((w,i)=>`<section class="template-preview-workout"><b>${i+1}. ${escapeHtml(w.workoutName)}${w.isOptional?' · '+sequenceText('Optional','Προαιρετική'):''}</b><ol>${w.exercises.map(ex=>`<li>${escapeHtml(L2(ex.name)||ex.id)} — ${ex.sets} × ${escapeHtml(L2(ex.reps))}${ex.durationSec?` (${Math.round(ex.durationSec/60)} min)`:''}, ${ex.rest}s ${sequenceText('rest','διάλειμμα')}</li>`).join('')}</ol></section>`).join('');
+  const n=template.nutrition, tg=n.targets;
+  content.innerHTML=`<h3 id="templatePreviewHeading">${escapeHtml(template.name||'Body Recomposition')}</h3><div class="sequence-status">${sequenceText('Training program','Πρόγραμμα προπόνησης')}: ${workouts.length} ${sequenceText('workouts','προπονήσεις')} · ${workouts.reduce((sum,w)=>sum+w.exercises.length,0)} ${sequenceText('entries','καταχωρίσεις')}</div>${list}<section class="template-preview-workout"><b>${sequenceText('Nutrition targets','Διατροφικοί στόχοι')}</b><p>${Number(tg.kcal)} kcal · ${Number(tg.protein)}g ${sequenceText('protein','πρωτεΐνη')} · ${Number(tg.carbs)}g ${sequenceText('carbohydrates','υδατάνθρακες')} · ${Number(tg.fat)}g ${sequenceText('fat','λίπος')}<br>${escapeHtml(n.dietaryNotes||'')}</p></section><div class="template-preview-actions"><button type="button" id="applyTemplateTrainingBtn">${sequenceText('Apply training','Εφαρμογή προπονήσεων')}</button><button type="button" id="applyTemplateNutritionBtn">${sequenceText('Apply nutrition','Εφαρμογή διατροφής')}</button><button type="button" class="primary" id="applyTemplateCompleteBtn">${sequenceText('Apply complete program','Εφαρμογή πλήρους προγράμματος')}</button></div>`;
+  document.getElementById('applyTemplateTrainingBtn').addEventListener('click',()=>applyBodyRecompositionTemplate({training:true,nutrition:false}));
+  document.getElementById('applyTemplateNutritionBtn').addEventListener('click',()=>applyBodyRecompositionTemplate({training:false,nutrition:true}));
+  document.getElementById('applyTemplateCompleteBtn').addEventListener('click',()=>applyBodyRecompositionTemplate({training:true,nutrition:true}));
+}
+async function openTemplatePreview(){
+  try{
+    const {library,template}=await ensureProgramData();
+    const validated=AppCore.validateProgramTemplate(template,library);
+    if(!validated.valid) throw new Error(sequenceText('The template failed validation: ','Ο έλεγχος του προγράμματος απέτυχε: ')+validated.errors.join(', '));
+    renderTemplatePreview(validated,template);
+    document.getElementById('templatePreviewModal').classList.remove('hidden');
+  }catch(e){console.error('template preview failed',e);await customAlert(e.message||sequenceText('The template could not be loaded.','Δεν φορτώθηκε το πρόγραμμα.'));}
+}
+function closeTemplatePreview(){document.getElementById('templatePreviewModal').classList.add('hidden');}
+const PROGRAM_RESTORE_KEYS=['splitKey','customDays','workoutSequence','schemaVersion','workoutSequenceVersion','lastCompletedWorkout','nextWorkout','currentCycle','activeWorkoutId','activeWorkoutStartedAt','activeWorkoutIsRepeat','programTemplateApplied','nutritionMode','targets','manualTargets','goal','dietaryNotes','foodBudget','mealCount'];
+async function applyBodyRecompositionTemplate(options){
+  const apply=Object.assign({training:false,nutrition:false},options||{});
+  if(!currentUser || !currentProfile){await customAlert(sequenceText('Sign in before applying a program.','Συνδέσου πριν εφαρμόσεις πρόγραμμα.'));return false;}
+  const epoch=authEpoch,user=currentUser;
+  try{
+    const {library,template}=await ensureProgramData();
+    const validation=AppCore.validateProgramTemplate(template,library);
+    if(!validation.valid) throw new Error('template_validation_failed:'+validation.errors.join(','));
+    const ok=await customConfirm(sequenceText('Apply the selected changes? The app will save a one-step restore point. Workout and nutrition history, measurements and your body weight will not be changed.','Να εφαρμοστούν οι επιλεγμένες αλλαγές; Θα αποθηκευτεί σημείο επαναφοράς. Το ιστορικό προπονήσεων και διατροφής, οι μετρήσεις και το σωματικό βάρος δεν θα αλλάξουν.'),{okLabel:sequenceText('Apply','Εφαρμογή')});
+    if(!ok || authEpoch!==epoch || currentUser!==user) return false;
+    const stored=await storage.get('profile');
+    if(authEpoch!==epoch || currentUser!==user) return false;
+    const previous=JSON.parse(stored.value);
+    const snapshot={ownerUid:user.uid,createdAt:new Date().toISOString(),profile:previous};
+    const next=Object.assign({},previous);
+    if(apply.training){
+      next.workoutSequence=canonicalTemplateWorkouts(validation);
+      if(next.workoutSequence.some(w=>!w.exercises.every(Boolean))) throw new Error('template_exercise_resolution_failed');
+      next.schemaVersion=3; next.workoutSequenceVersion=1; next.lastCompletedWorkout=null; next.nextWorkout=next.workoutSequence.find(w=>!w.isOptional).workoutId; next.currentCycle=1;
+      delete next.activeWorkoutId; delete next.activeWorkoutStartedAt; delete next.activeWorkoutIsRepeat;
+    }
+    if(apply.nutrition){
+      const target=Object.assign({},template.nutrition.targets);
+      next.goal=template.nutrition.goal||next.goal;
+      next.nutritionMode='manual';
+      next.manualTargets=Object.assign({},next.manualTargets||{},target);
+      next.targets=target;
+      if(template.nutrition.foodBudget!==undefined) next.foodBudget=Number(template.nutrition.foodBudget);
+      if(template.nutrition.mealCount!==undefined) next.mealCount=Number(template.nutrition.mealCount);
+      const note=String(template.nutrition.dietaryNotes||'').trim();
+      if(note && !(next.dietaryNotes||'').includes(note)) next.dietaryNotes=[next.dietaryNotes,note].filter(Boolean).join(' · ');
+    }
+    next.programTemplateApplied={templateId:template.templateId,version:template.version,appliedAt:new Date().toISOString(),training:apply.training,nutrition:apply.nutrition};
+    const serialized=JSON.stringify(next);
+    await writeProfileTransaction(serialized,stored.value,epoch,user,snapshot,PROGRAM_BACKUP_KEY);
+    if(authEpoch!==epoch || currentUser!==user) return false;
+    const readback=await storage.get('profile');
+    if(authEpoch!==epoch || currentUser!==user) return false;
+    if(readback.value!==serialized) throw new Error('template_conflict_or_readback_mismatch');
+    currentProfile=next;
+    if(apply.training) currentDay=next.nextWorkout;
+    applyProfile(next); renderExercises(); renderDashboard(); renderTargets();
+    closeTemplatePreview();
+    await customAlert(sequenceText('Program applied and verified. Your previous workout and nutrition history remain saved.','Το πρόγραμμα εφαρμόστηκε και επαληθεύτηκε. Το προηγούμενο ιστορικό προπονήσεων και διατροφής διατηρείται.'));
+    const restore=document.getElementById('restorePreviousProgramBtn');if(restore)restore.classList.remove('hidden');
+    return true;
+  }catch(e){
+    console.error('template apply failed',e);
+    await customAlert(sequenceText('The program was not confirmed as saved. No success is being reported. Check your connection and try again.','Δεν επιβεβαιώθηκε η αποθήκευση του προγράμματος. Δεν αναφέρεται επιτυχής εφαρμογή. Έλεγξε τη σύνδεση και δοκίμασε ξανά.'));
+    return false;
+  }
+}
+async function restorePreviousProgram(){
+  if(!currentUser || !currentProfile) return false;
+  const epoch=authEpoch,user=currentUser;
+  const ok=await customConfirm(sequenceText('Restore the previous workout and nutrition settings? New body weight, measurements and all history remain unchanged.','Να επανέλθουν οι προηγούμενες ρυθμίσεις προγράμματος και διατροφής; Το νέο σωματικό βάρος, οι μετρήσεις και όλο το ιστορικό θα παραμείνουν ως έχουν.'),{okLabel:sequenceText('Restore','Επαναφορά')});
+  if(!ok || authEpoch!==epoch || currentUser!==user) return false;
+  try{
+    const [backupResult,latestResult]=await Promise.all([storage.get(PROGRAM_BACKUP_KEY),storage.get('profile')]);
+    if(authEpoch!==epoch || currentUser!==user) return false;
+    const backup=JSON.parse(backupResult.value);
+    if(backup.ownerUid!==user.uid || !backup.profile) throw new Error('program_backup_invalid');
+    const previous=JSON.parse(latestResult.value),restored=Object.assign({},previous);
+    PROGRAM_RESTORE_KEYS.forEach(key=>{
+      if(Object.prototype.hasOwnProperty.call(backup.profile,key)) restored[key]=backup.profile[key];
+      else delete restored[key];
+    });
+    const serialized=JSON.stringify(restored);
+    await writeProfileTransaction(serialized,latestResult.value,epoch,user);
+    if(authEpoch!==epoch || currentUser!==user) return false;
+    const readback=await storage.get('profile');
+    if(readback.value!==serialized) throw new Error('program_restore_readback_mismatch');
+    currentProfile=restored;applyProfile(restored);renderExercises();renderDashboard();renderTargets();
+    await customAlert(sequenceText('Previous program restored and verified.','Το προηγούμενο πρόγραμμα επανήλθε και επαληθεύτηκε.'));
+    return true;
+  }catch(e){console.error('program restore failed',e);await customAlert(sequenceText('The previous program could not be restored and verified.','Δεν έγινε δυνατή η επαναφορά και επαλήθευση του προηγούμενου προγράμματος.'));return false;}
+}
+document.getElementById('sequenceStartBtn').addEventListener('click',startRecommendedWorkout);
+document.getElementById('sequenceStartSelectedBtn').addEventListener('click',()=>startSelectedWorkout(currentDay));
+document.getElementById('sequenceSkipBtn').addEventListener('click',skipSelectedWorkout);
+document.getElementById('sequenceRepeatBtn').addEventListener('click',repeatLastWorkout);
+document.getElementById('sequenceAddBtn').addEventListener('click',()=>openSequenceEditor(null,true));
+document.getElementById('sequenceEditBtn').addEventListener('click',()=>openSequenceEditor(selectedSequenceWorkout(),false));
+document.getElementById('sequenceMoveUpBtn').addEventListener('click',()=>moveSelectedWorkout(-1));
+document.getElementById('sequenceMoveDownBtn').addEventListener('click',()=>moveSelectedWorkout(1));
+document.getElementById('sequenceDeleteBtn').addEventListener('click',deleteSelectedWorkout);
+document.getElementById('sequenceAddExerciseBtn').addEventListener('click',()=>{
+  const picker=document.getElementById('sequenceExercisePicker');
+  const record=runtimeExerciseRecord(picker.value);
+  if(!record) return;
+  renderExerciseEditorRows(Array.from(document.getElementById('sequenceExerciseRows').children).map(row=>({id:row.querySelector('[data-field="id"]').value,sets:Number(row.querySelector('[data-field="sets"]').value),reps:row.querySelector('[data-field="reps"]').value,rest:Number(row.querySelector('[data-field="rest"]').value),targetWeight:row.querySelector('[data-field="weight"]').value===''?undefined:Number(row.querySelector('[data-field="weight"]').value),rir:row.querySelector('[data-field="rir"]').value===''?undefined:Number(row.querySelector('[data-field="rir"]').value)})).concat([canonicalExerciseFromDose(record.id,{sets:record.tracking==='cardio'?1:3,reps:record.tracking==='cardio'?'20 min':'8-12',rest:record.tracking==='cardio'?0:60})]));
+});
+document.getElementById('sequenceCancelEditBtn').addEventListener('click',closeSequenceEditor);
+document.getElementById('sequenceSaveBtn').addEventListener('click',saveSequenceEditor);
+document.getElementById('previewTemplateBtn').addEventListener('click',openTemplatePreview);
+document.getElementById('templatePreviewCloseBtn').addEventListener('click',closeTemplatePreview);
+document.getElementById('templatePreviewModal').addEventListener('click',e=>{if(e.target.id==='templatePreviewModal')closeTemplatePreview();});
+document.getElementById('restorePreviousProgramBtn').addEventListener('click',restorePreviousProgram);
 
 function renderTargets(){
   const tg = (currentProfile && currentProfile.targets) || {kcal:'-',protein:'-',fat:'-',carbs:'-'};
@@ -2729,14 +3256,20 @@ function renderTargets(){
     [['manualKcal','kcal'],['manualProtein','protein'],['manualCarbs','carbs'],['manualFat','fat']].forEach(([id,key])=>{ const el=document.getElementById(id); if(el) el.value = tg[key] || ''; });
     const water=document.getElementById('manualWater'); if(water) water.value = currentProfile.manualTargets && currentProfile.manualTargets.water || '';
   }
+  const budget=document.getElementById('foodBudgetInput'); if(budget) budget.value=currentProfile && currentProfile.foodBudget!=null ? currentProfile.foodBudget : '';
+  const notes=document.getElementById('dietaryNotesInput'); if(notes) notes.value=currentProfile && currentProfile.dietaryNotes || '';
+  const budgetLabel=document.getElementById('foodBudgetLabel'); if(budgetLabel) budgetLabel.textContent=sequenceText('Monthly food budget (€)','Προϋπολογισμός τροφίμων ανά μήνα (€)');
+  const notesLabel=document.getElementById('dietaryNotesLabel'); if(notesLabel) notesLabel.textContent=sequenceText('Dietary preferences and restrictions','Διατροφικές προτιμήσεις και περιορισμοί');
+  const prefBtn=document.getElementById('saveNutritionPreferences'); if(prefBtn) prefBtn.textContent=sequenceText('Save nutrition preferences','Αποθήκευση διατροφικών προτιμήσεων');
 }
 
 document.querySelectorAll('input[name="nutritionMode"]').forEach(r=>r.addEventListener('change', async e=>{
   if(!currentProfile) return;
-  currentProfile.nutritionMode = e.target.value;
-  if(e.target.value === 'auto') currentProfile.targets = computeTargets(currentProfile);
-  await storage.set('profile', JSON.stringify(currentProfile));
-  renderTargets(); renderNutritionProgress();
+  const next=Object.assign({},currentProfile,{nutritionMode:e.target.value});
+  if(e.target.value === 'auto') next.targets = computeTargets(next);
+  else next.manualTargets=Object.assign({},next.manualTargets||{},next.targets||{});
+  try{if(await persistVerifiedProfile(next,authEpoch)){renderTargets();renderNutritionProgress();}}
+  catch(err){console.error('nutrition mode save failed',err);await customAlert(sequenceText('Nutrition settings were not saved.','Δεν αποθηκεύτηκαν οι ρυθμίσεις διατροφής.'));}
 }));
 document.getElementById('saveManualTargets')?.addEventListener('click', async ()=>{
   if(!currentProfile) return;
@@ -2745,8 +3278,19 @@ document.getElementById('saveManualTargets')?.addEventListener('click', async ()
   if(!valid){ manualTargetsWarning.textContent='Please enter valid target values.'; return; }
   const macroKcal = targets.protein*4 + targets.carbs*4 + targets.fat*9;
   manualTargetsWarning.textContent = Math.abs(macroKcal-targets.kcal)>150 ? `Warning: macros total about ${Math.round(macroKcal)} kcal.` : '';
-  currentProfile.nutritionMode='manual'; currentProfile.manualTargets={water:Number(manualWater.value)||null}; currentProfile.targets=targets;
-  await storage.set('profile', JSON.stringify(currentProfile)); renderTargets(); renderNutritionProgress();
+  const next=Object.assign({},currentProfile,{nutritionMode:'manual',manualTargets:Object.assign({},currentProfile.manualTargets||{},{water:Number(manualWater.value)||null},targets),targets:targets});
+  try{if(await persistVerifiedProfile(next,authEpoch)){renderTargets();renderNutritionProgress();}}
+  catch(e){console.error('manual targets save failed',e);manualTargetsWarning.textContent=sequenceText('Targets could not be saved and verified.','Δεν έγινε δυνατή η αποθήκευση και επαλήθευση των στόχων.');}
+});
+document.getElementById('saveNutritionPreferences').addEventListener('click',async()=>{
+  if(!currentProfile)return;
+  const rawBudget=document.getElementById('foodBudgetInput').value;
+  const budget=rawBudget===''?null:Number(rawBudget);
+  if(budget!==null&&(!Number.isFinite(budget)||budget<0||budget>10000)){document.getElementById('nutritionPreferencesStatus').textContent=sequenceText('Enter a monthly budget between €0 and €10,000.','Συμπλήρωσε μηνιαίο ποσό από €0 έως €10.000.');return;}
+  const next=Object.assign({},currentProfile,{foodBudget:budget,dietaryNotes:document.getElementById('dietaryNotesInput').value.trim().slice(0,500)});
+  const status=document.getElementById('nutritionPreferencesStatus');
+  try{const saved=await persistVerifiedProfile(next,authEpoch);status.textContent=saved?sequenceText('Nutrition preferences saved and verified.','Οι διατροφικές προτιμήσεις αποθηκεύτηκαν και επαληθεύτηκαν.'):sequenceText('Preferences were not saved. Check your sign-in and connection.','Δεν αποθηκεύτηκαν. Έλεγξε σύνδεση και είσοδο.');}
+  catch(e){console.error('nutrition preference save failed',e);status.textContent=sequenceText('Preferences could not be saved and verified.','Δεν έγινε δυνατή η αποθήκευση και επαλήθευση.');}
 });
 
 // Three short, standing coaching reminders a real trainer wouldn't leave
@@ -3011,6 +3555,7 @@ const daypickerEl = document.getElementById('daypicker');
 function renderDayButtons(){
   daypickerEl.querySelectorAll('button').forEach(b=>{
     b.classList.toggle('active', b.dataset.day===currentDay);
+    b.setAttribute('aria-pressed', String(b.dataset.day===currentDay));
   });
 }
 
@@ -3206,9 +3751,10 @@ function closeExerciseMediaModal(){if(exerciseMediaModal) exerciseMediaModal.cla
 function renderExercises(){
   const list = document.getElementById('exerciseList');
   list.innerHTML = '';
+  if(!DAYS[currentDay]) return;
   const exs = DAYS[currentDay].exercises;
   exs.forEach(ex=>{
-    const cat = CATS[ex.cat];
+    const cat = CATS[ex.cat] || CATS.core;
     const card = document.createElement('div');
     card.className = 'exercise-card' + (checkedState[ex.id] ? ' checked' : '');
     card.style.setProperty('--cat-color', cat.color);
@@ -3229,8 +3775,9 @@ function renderExercises(){
         <div class="name">${exName}</div>
         <div class="meta">
           <span>${ex.sets} x ${exReps}</span>
-          <span>${t('rest_label')}: ${ex.rest}"</span>
-          <button class="timerbtn" type="button" data-rest="${ex.rest}" data-id="${exId}">▶ Timer</button>
+          ${Number(ex.rest)>0 ? `<span>${t('rest_label')}: ${ex.rest}"</span><button class="timerbtn" type="button" data-rest="${ex.rest}" data-id="${exId}">▶ Timer</button>` : ''}
+          ${ex.targetWeight!=null ? `<span>Target: ${escapeHtml(String(ex.targetWeight))}kg</span>` : ''}
+          ${ex.rir!=null ? `<span>RIR ${escapeHtml(String(ex.rir))}</span>` : ''}
         </div>
         <div class="weight-row">
           <label for="weight-${exId}">${t('weight_label')}:</label>
@@ -3365,16 +3912,21 @@ function updateProgressLabel(){
   document.getElementById('finishBtn').disabled = done===0;
 }
 
-async function saveTodayWorkout(){
-  const checked = Object.keys(checkedState).filter(id=>checkedState[id]);
-  const key='workout-log:'+todayKey(), value=JSON.stringify({day: currentDay, checked, updatedAt: new Date().toISOString()});
+async function saveTodayWorkout(workoutId,checkedSnapshot){
+  const state=checkedSnapshot || checkedState;
+  const checked = Object.keys(state).filter(id=>state[id]);
+  const key='workout-log:'+todayKey(), value=JSON.stringify({day: workoutId || currentDay, checked, updatedAt: new Date().toISOString()});
   if(typeof queueOfflineWrite === 'function') queueOfflineWrite(key,value);
   try{ await storage.set(key,value); return true; }catch(e){ return false; }
 }
 
 document.getElementById('finishBtn').addEventListener('click', async ()=>{
   const epoch = authEpoch;
-  const synced = await saveTodayWorkout();
+  const workoutIdAtFinish=currentDay;
+  const checkedAtFinish=Object.assign({},checkedState);
+  const exercisesAtFinish=(DAYS[workoutIdAtFinish]&&DAYS[workoutIdAtFinish].exercises)||[];
+  const allDone=exercisesAtFinish.length>0&&exercisesAtFinish.every(e=>checkedAtFinish[e.id]);
+  const synced = await saveTodayWorkout(workoutIdAtFinish,checkedAtFinish);
   if(authEpoch !== epoch) return;
   try{
     const idxRes = await storage.get('workout-history-index').catch(()=>null);
@@ -3385,15 +3937,16 @@ document.getElementById('finishBtn').addEventListener('click', async ()=>{
     const value=JSON.stringify(idx); queueOfflineWrite('workout-history-index',value); if(synced) await storage.set('workout-history-index', value);
   }catch(e){ /* remains queued for retry */ }
   if(authEpoch !== epoch) return;
-  const badge = daypickerEl.querySelector(`button[data-day="${currentDay}"] .donebadge`);
+  const badge = daypickerEl.querySelector(`button[data-day="${workoutIdAtFinish}"] .donebadge`);
   if(badge) badge.style.display = 'inline';
-  document.getElementById('finishBtn').textContent = t(synced ? 'training_logged' : 'training_saved_offline');
+  let sequenceSaved=false;
+  if(allDone) sequenceSaved=await recordSequenceCompletion(workoutIdAtFinish);
+  if(authEpoch!==epoch) return;
+  document.getElementById('finishBtn').textContent = t(synced && (!allDone || sequenceSaved) ? 'training_logged' : 'training_saved_offline');
   setTimeout(()=>{ document.getElementById('finishBtn').textContent = t('training_finish'); }, 1800);
   // A quick progressive-overload nudge when every exercise in the session
   // was completed — the core lever for actually getting stronger over time,
   // and otherwise nothing in the app ever suggests it.
-  const exs = DAYS[currentDay].exercises;
-  const allDone = exs.length>0 && exs.every(e=>checkedState[e.id]);
   if(allDone){
     const tipEl = document.getElementById('overloadTip');
     tipEl.textContent = t('overload_tip');
@@ -3466,8 +4019,9 @@ document.getElementById('resetMealsBtn').addEventListener('click', async ()=>{
   }
   const ok = await showModal({message: t('meals_reset_confirm'), dangerous:true});
   if(!ok || authEpoch !== epoch) return;
-  delete currentProfile.customMeals;
-  try{ await storage.set('profile', JSON.stringify(currentProfile)); }catch(e){ console.error(e); }
+  const next=Object.assign({},currentProfile);
+  delete next.customMeals;
+  try{ if(!(await persistVerifiedProfile(next,epoch))) return; }catch(e){ console.error(e); return; }
   renderMealGrid();
   await showModal({message: t('meals_reset_done'), mode:'alert'});
 });
@@ -4108,7 +4662,7 @@ async function buildContextSummary(){
 
 function buildCoachSystemPrompt(){
   const programming = AppCore.PROGRAMMING_RULES + ' Nutrition targets already follow Mifflin–St Jeor with a capped deficit or surplus, protein about 1.6–2.2 g/kg, and a floor of 1,400 kcal for women or 1,600 kcal for men. Prefer realistic Greek or Mediterranean meals with portions. Do not give medical advice. When replying in Greek, use natural Greek (πρόγραμμα, προπόνηση, θερμίδες, πρωτεΐνη), not a stiff translation.';
-  const sequencePolicy = ' The app supports flexible numbered workoutSequence programs independent of calendar weekdays. Never refuse a complete weekly/program replacement merely because legacy keys such as upperA/lowerA exist: migrate the requested workouts into workoutSequence and preserve all exercises. Manual nutrition targets and dietary preferences may be updated together; do not require one meal category at a time. Only report success after validation and read-back verification.';
+  const sequencePolicy = ' The app supports flexible numbered workoutSequence programs independent of calendar weekdays. Never refuse a complete weekly/program replacement merely because legacy keys such as upperA/lowerA exist: migrate the requested workouts into workoutSequence and preserve all exercises. For a complete sequence change, use weekly-update JSON {"workouts":[{"workoutId":"workout01","workoutName":"Workout name","workoutOrder":1,"isOptional":false,"exercises":[{"id":"canonical exercise ID","name":"Exercise name","sets":3,"reps":"8-10","rest":90,"cat":"chest"}]}]} and include the full resulting sequence; use canonical exercise IDs whenever available. Manual nutrition targets and dietary preferences may be updated together; do not require one meal category at a time. Only report success after validation and read-back verification.';
   const coachQualityPolicy = ' RESPONSE POLICY: First classify the user request as information, advice, progress analysis, data logging, workout change, nutrition-target change, meal-plan change, or technical issue. Answer only that request. Use the language and register of the latest user message; Greeklish means natural modern Greek written in Greek script unless the user clearly asks to keep Greeklish. Use singular second person, avoid repeating the user name, avoid canned introductions/apologies, and do not turn unrelated workout requests into meal reminders. Zero logged calories means only “no food is logged”, never “you have not eaten”. Treat missing logs as unknown. Keep English exercise names and terms such as Bench Press, RIR and Progressive Overload when they are clearer. Actions are separate from advice: validate, persist, read back, then confirm only the fields actually saved. If an action is unsupported or the authenticated data is unavailable, say so plainly and do not simulate success. Keep internal action payloads out of visible chat.';
   const p = currentProfile || defaultProfile();
   const targets = p.targets || {};
@@ -4132,7 +4686,7 @@ function buildCoachSystemPrompt(){
 {"trainingLocation":"home"}
 \`\`\`
 Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"muscle_gain"|"recomp"|"maintenance"), daysPerWeek (number 1-7), activityLevel ("sedentary"|"light"|"moderate"|"active"|"very_active"), experience ("beginner"|"intermediate"|"advanced"), weightKg, heightCm, age (numbers). Do not add this block for general questions (e.g. what to eat, progress, a simple exercise suggestion) — ONLY when they explicitly ask to change their program/profile, after you've already given the normal reply.`;
-    s += ' For a full-week reorganization request, output one weekly-update code block containing every changed day and concise rows {"id":"existingId","sets":3,"reps":"8-10","rest":90}; use only existing day keys and exercise IDs, omit rest days, and never claim the change was saved before the app confirms it.';
+    s += ' For a full-week reorganization request, output one weekly-update code block with a complete "workouts" array including every workout, stable workoutId, workoutName, workoutOrder, isOptional and every exercise with id, name, sets, reps or duration, rest and cat. Use canonical exercise IDs whenever available, preserve unchanged entries, and never claim the change was saved before the app confirms it.';
     if(dayList){
       s += ` Their current program has these training days (keys): ${dayList}. If they explicitly ask to change/replace/remove/add specific exercise(s) on a day (e.g. "I don't like squats, give me something else" or "add something for biceps on Upper A"), AFTER your normal reply add ONE code block like this:
 \`\`\`exercise-update
@@ -4160,7 +4714,7 @@ Valid fields and values: trainingLocation ("gym"|"home"), goal ("fat_loss"|"musc
 {"trainingLocation":"home"}
 \`\`\`
 Έγκυρα πεδία και τιμές: trainingLocation ("gym"|"home"), goal ("fat_loss"|"muscle_gain"|"recomp"|"maintenance"), daysPerWeek (αριθμός 1-7), activityLevel ("sedentary"|"light"|"moderate"|"active"|"very_active"), experience ("beginner"|"intermediate"|"advanced"), weightKg, heightCm, age (αριθμοί). Μην βάλεις αυτό το block για γενικές ερωτήσεις (π.χ. τι να φάει, πρόοδος, μια απλή πρόταση άσκησης) — ΜΟΝΟ όταν ζητάει ρητά να αλλάξει το πρόγραμμα/προφίλ του, αφού πρώτα του έχεις δώσει την κανονική απάντηση.`;
-  s += ' Για ρητή αναδιοργάνωση ολόκληρης της εβδομάδας, χρησιμοποίησε ένα weekly-update code block με όλες τις αλλαγμένες ημέρες και σύντομες γραμμές {"id":"existingId","sets":3,"reps":"8-10","rest":90}; μόνο υπάρχοντα day keys/IDs, οι ημέρες ξεκούρασης παραλείπονται, και μην ισχυριστείς αποθήκευση χωρίς επιβεβαίωση.';
+  s += ' Για ρητή αναδιοργάνωση ολόκληρου του προγράμματος, χρησιμοποίησε ένα weekly-update code block με πλήρες "workouts" array: workoutId, workoutName, workoutOrder, isOptional και όλες τις ασκήσεις με id, name, sets, reps ή διάρκεια, rest και cat. Χρησιμοποίησε canonical exercise IDs όπου υπάρχουν, διατήρησε όλες τις αμετάβλητες καταχωρίσεις και μην ισχυριστείς αποθήκευση χωρίς επιβεβαίωση.';
   if(dayList){
     s += ` Το τρέχον πρόγραμμά του έχει αυτές τις ημέρες προπόνησης (keys): ${dayList}. Αν ζητήσει ρητά να αλλάξεις/αντικαταστήσεις/αφαιρέσεις/προσθέσεις συγκεκριμένη(-ες) άσκηση(-εις) σε μια ημέρα (π.χ. "δεν μου αρέσει το squat, δώσε μου κάτι άλλο" ή "πρόσθεσέ μου κάτι για δικέφαλους στην Upper A"), ΜΕΤΑ την κανονική απάντησή σου πρόσθεσε σε νέα γραμμή ΕΝΑ code block ως εξής:
 \`\`\`exercise-update
@@ -4222,7 +4776,11 @@ async function applyExerciseUpdate(jsonText){
   let obj;
   try{ obj = JSON.parse(jsonText); }catch(e){ return false; }
   if(!obj || !obj.day || !DAYS[obj.day] || !Array.isArray(obj.changes) || !obj.changes.length) return false;
-  const { list, changed } = sanitizeExerciseChanges(DAYS[obj.day].exercises, obj.changes);
+  const normalizedChanges=(obj.changes||[]).map(change=>{
+    const canonical=change&&change.exercise&&canonicalExerciseFromDose(change.exercise.id,change.exercise);
+    return canonical?Object.assign({},change,{exercise:Object.assign({},change.exercise,canonical)}):change;
+  });
+  const { list, changed } = sanitizeExerciseChanges(DAYS[obj.day].exercises, normalizedChanges);
   if(!changed) return false;
   // A coach replacement may not silently remove a day's primary muscle
   // group. Keep the previous day intact until the user explicitly asks for
@@ -4231,11 +4789,13 @@ async function applyExerciseUpdate(jsonText){
   if(!currentProfile) currentProfile = defaultProfile();
   const repaired = AppCore.repairSession(list, { dayKey: obj.day, experience: currentProfile.experience, trainingLocation: currentProfile.trainingLocation });
   if(!repaired.exercises.length) return false;
-  if(!currentProfile.customDays) currentProfile.customDays = {};
-  currentProfile.customDays[obj.day] = repaired.exercises;
-  try{ await storage.set('profile', JSON.stringify(currentProfile)); }catch(e){ console.error(e); }
+  const sequence=activeWorkoutSequence();
+  const index=sequence.findIndex(w=>w.workoutId===obj.day);
+  if(index<0) return false;
+  sequence[index]=Object.assign({},sequence[index],{exercises:repaired.exercises.map(ex=>canonicalExerciseFromDose(ex.id,ex)||ex)});
+  const next=Object.assign({},currentProfile,{workoutSequence:sequence,schemaVersion:3,workoutSequenceVersion:1});
+  try{ if(!(await persistVerifiedProfile(next,epoch))) return false; }catch(e){ console.error('exercise update save failed',e); return false; }
   if(authEpoch !== epoch) return false;
-  applyProfile(currentProfile);
   if(appInitialized) refreshAppData();
   return L2(DAYS[obj.day].label);
 }
@@ -4246,25 +4806,61 @@ async function applyExerciseUpdate(jsonText){
 async function applyWeeklyUpdate(jsonText){
   const epoch = authEpoch;
   let obj; try{ obj = JSON.parse(jsonText); }catch(e){ return false; }
+  if(obj && Array.isArray(obj.workouts)) return applyWorkoutSequenceUpdateObject(obj,epoch);
   if(!obj || !obj.days || typeof obj.days !== 'object') return false;
   if(!currentProfile) currentProfile = defaultProfile();
-  const next = Object.assign({}, currentProfile, {customDays:Object.assign({}, currentProfile.customDays||{})});
+  const sequence=activeWorkoutSequence();
   for(const [day, rows] of Object.entries(obj.days)){
-    if(!DAYS[day] || !Array.isArray(rows) || !rows.length) return false;
+    const index=sequence.findIndex(w=>w.workoutId===day);
+    if(index<0 || !Array.isArray(rows) || !rows.length) return false;
     const changes = rows.map(r=>{
-      const old = DAYS[day].exercises.find(e=>e.id===r.id) || {};
-      return {exercise:Object.assign({}, old, r, {id:r.id || old.id, name:r.name || old.name, cat:r.cat || old.cat})};
+      const old = sequence[index].exercises.find(e=>e.id===r.id) || {};
+      const merged=Object.assign({}, old, r, {id:r.id || old.id, name:r.name || old.name, cat:r.cat || old.cat});
+      const canonical=canonicalExerciseFromDose(merged.id,merged);
+      return {exercise:canonical?Object.assign({},merged,canonical):merged};
     });
     const sanitized = sanitizeExerciseChanges([], changes);
     if(!sanitized.changed) return false;
     const repaired = AppCore.repairSession(sanitized.list, {dayKey:day, experience:currentProfile.experience, trainingLocation:currentProfile.trainingLocation});
     if(!repaired.exercises.length) return false;
-    next.customDays[day] = repaired.exercises;
+    sequence[index]=Object.assign({},sequence[index],{exercises:repaired.exercises.map(ex=>canonicalExerciseFromDose(ex.id,ex)||ex)});
   }
-  try{ await storage.set('profile', JSON.stringify(next)); }catch(e){ return false; }
+  const next=Object.assign({},currentProfile,{workoutSequence:sequence,schemaVersion:3,workoutSequenceVersion:1});
+  try{ if(!(await persistVerifiedProfile(next,epoch))) return false; }catch(e){ return false; }
   if(authEpoch !== epoch) return false;
-  currentProfile = next; applyProfile(next); if(appInitialized) refreshAppData();
+  if(appInitialized) refreshAppData();
   return true;
+}
+
+async function applyWorkoutSequenceUpdateObject(obj,epoch){
+  if(!obj || !Array.isArray(obj.workouts) || !obj.workouts.length || obj.workouts.length>30 || !currentProfile) return false;
+  const ids=new Set(),sequence=[];
+  for(let i=0;i<obj.workouts.length;i++){
+    const row=obj.workouts[i]||{},workoutId=String(row.workoutId||'').trim(),workoutName=String(row.workoutName||'').trim();
+    if(!workoutId||workoutId.length>64||ids.has(workoutId)||!workoutName||workoutName.length>80||!Array.isArray(row.exercises)||!row.exercises.length) return false;
+    ids.add(workoutId);
+    const entries=[];
+    for(const entry of row.exercises){
+      if(!entry||!entry.id||!entry.name) return false;
+      const clean=canonicalExerciseFromDose(entry.id,entry)||Object.assign({},entry,{id:String(entry.id).slice(0,64),name:String(entry.name).slice(0,120),sets:Math.max(1,Math.min(10,Number(entry.sets)||3)),reps:String(entry.reps||'8-12').slice(0,20),rest:Math.max(0,Math.min(300,Number(entry.rest)||60)),cat:Object.keys(CATS).includes(entry.cat)?entry.cat:'core'});
+      const repaired=AppCore.repairSession([clean],{experience:currentProfile.experience,trainingLocation:currentProfile.trainingLocation}).exercises;
+      entries.push(repaired[0]);
+    }
+    sequence.push({workoutId:workoutId,workoutName:workoutName,workoutOrder:Number(row.workoutOrder)||i+1,isOptional:row.isOptional===true,exercises:entries});
+  }
+  sequence.sort((a,b)=>a.workoutOrder-b.workoutOrder).forEach((w,i)=>w.workoutOrder=i+1);
+  if(!sequence.some(w=>!w.isOptional)) return false;
+  const next=Object.assign({},currentProfile,{workoutSequence:sequence,schemaVersion:3,workoutSequenceVersion:1});
+  const validIds=new Set(sequence.map(w=>w.workoutId));
+  if(!validIds.has(next.lastCompletedWorkout)) next.lastCompletedWorkout=null;
+  if(!sequence.some(w=>w.workoutId===next.nextWorkout&&!w.isOptional)) next.nextWorkout=(sequence.find(w=>!w.isOptional)||{}).workoutId;
+  try{if(!(await persistVerifiedProfile(next,epoch)))return false;}catch(e){console.error('AI workout sequence save failed',e);return false;}
+  if(appInitialized) refreshAppData();
+  return true;
+}
+async function applyWorkoutSequenceUpdate(jsonText){
+  let obj;try{obj=JSON.parse(jsonText);}catch(e){return false;}
+  return applyWorkoutSequenceUpdateObject(obj,authEpoch);
 }
 
 // Pure: merges AI-proposed target/meal-option overrides onto existing
@@ -4308,11 +4904,17 @@ async function applyNutritionUpdate(jsonText){
   let obj;
   try{ obj = JSON.parse(jsonText); }catch(e){ return false; }
   if(!currentProfile) currentProfile = defaultProfile();
-  const { targets, customMeals, changed } = sanitizeNutritionUpdate(currentProfile.targets, currentProfile.customMeals||{}, obj);
+  const previous= currentProfile;
+  const { targets, customMeals, changed } = sanitizeNutritionUpdate(previous.targets, previous.customMeals||{}, obj);
   if(!changed) return false;
-  currentProfile.targets = AppCore.clampNutritionTargets(targets, currentProfile);
-  currentProfile.customMeals = customMeals;
-  try{ await storage.set('profile', JSON.stringify(currentProfile)); }catch(e){ console.error(e); }
+  const hasTargetChange=Object.keys(targets).some(key=>Number(targets[key])!==Number((previous.targets||{})[key]));
+  const next=Object.assign({},previous,{customMeals:customMeals});
+  if(hasTargetChange){
+    next.nutritionMode='manual';
+    next.targets=Object.assign({},targets);
+    next.manualTargets=Object.assign({},previous.manualTargets||{},targets);
+  }
+  try{ if(!(await persistVerifiedProfile(next,epoch))) return false; }catch(e){ console.error('nutrition update save failed',e); return false; }
   if(authEpoch !== epoch) return false;
   renderTargets();
   renderMealGrid();
@@ -4328,21 +4930,27 @@ async function applyProfileUpdate(jsonText){
   try{ obj = JSON.parse(jsonText); }catch(e){ return false; }
   const p = Object.assign({}, currentProfile || defaultProfile());
   const locs = Object.keys(LOCATION_LABELS), goals = Object.keys(GOAL_LABELS), acts = Object.keys(ACTIVITY_LABELS), exps = Object.keys(EXPERIENCE_LABELS);
-  let changed = false;
-  if(obj.trainingLocation !== undefined && locs.includes(obj.trainingLocation)){ p.trainingLocation = obj.trainingLocation; changed = true; }
+  let changed = false, scheduleChanged=false;
+  if(obj.trainingLocation !== undefined && locs.includes(obj.trainingLocation) && p.trainingLocation!==obj.trainingLocation){ p.trainingLocation = obj.trainingLocation; changed = true; scheduleChanged=true; }
   if(obj.goal !== undefined && goals.includes(obj.goal)){ p.goal = obj.goal; changed = true; }
   if(obj.activityLevel !== undefined && acts.includes(obj.activityLevel)){ p.activityLevel = obj.activityLevel; changed = true; }
   if(obj.experience !== undefined && exps.includes(obj.experience)){ p.experience = obj.experience; changed = true; }
-  if(obj.daysPerWeek !== undefined){ const d = Number(obj.daysPerWeek); if(d>=1 && d<=7){ p.daysPerWeek = d; changed = true; } }
+  if(obj.daysPerWeek !== undefined){ const d = Number(obj.daysPerWeek); if(d>=1 && d<=7 && p.daysPerWeek!==d){ p.daysPerWeek = d; changed = true; scheduleChanged=true; } }
   if(obj.weightKg !== undefined){ const w = Number(obj.weightKg); if(w>=30 && w<=300){ p.weightKg = w; changed = true; } }
   if(obj.heightCm !== undefined){ const h = Number(obj.heightCm); if(h>=100 && h<=230){ p.heightCm = h; changed = true; } }
   if(obj.age !== undefined){ const a = Number(obj.age); if(a>=18 && a<=100){ p.age = a; changed = true; } }
   if(!changed) return false;
   p.splitKey = chooseSplitKey(p.daysPerWeek, p.trainingLocation);
-  p.targets = computeTargets(p);
-  try{ await storage.set('profile', JSON.stringify(p)); }catch(e){ console.error(e); }
+  if(scheduleChanged){
+    p.workoutSequence=buildDefaultWorkoutSequence(p);
+    p.workoutSequenceVersion=1; p.schemaVersion=3; p.lastCompletedWorkout=null; p.currentCycle=1;
+    p.nextWorkout=(p.workoutSequence.find(w=>!w.isOptional)||{}).workoutId||null;
+    delete p.activeWorkoutId; delete p.activeWorkoutStartedAt;
+  }
+  if(p.nutritionMode==='manual') p.manualTargets=Object.assign({},p.manualTargets||{},p.targets||{});
+  else p.targets = computeTargets(p);
+  try{ if(!(await persistVerifiedProfile(p,epoch))) return false; }catch(e){ console.error('profile update save failed',e); return false; }
   if(authEpoch !== epoch) return false;
-  applyProfile(p);
   if(appInitialized) refreshAppData();
   return true;
 }
@@ -4502,6 +5110,7 @@ async function askAI(question){
   appendAiBubble('user', question);
   const loadingEl = appendAiBubble('assistant loading', t('ai_thinking'));
   try{
+    loadingEl.textContent = lang==='el' ? 'Επεξεργασία αιτήματος…' : 'Processing request…';
     const context = await buildContextSummary();
     if(authEpoch !== epochAtStart) return;
     const sys = buildCoachSystemPrompt();
@@ -4520,6 +5129,7 @@ async function askAI(question){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ idToken, phase:'coach', max_tokens:3200, system: sys, messages: messagesToSend })
     });
+    loadingEl.textContent = lang==='el' ? 'Εκτέλεση ενεργειών και αποθήκευση…' : 'Executing actions and saving…';
     const data = await response.json();
     if(authEpoch !== epochAtStart) return; // signed-in account changed while waiting — don't save/show this reply against the wrong account
     if(response.status === 403 && data.error === 'quota_exceeded'){
@@ -4531,7 +5141,8 @@ async function askAI(question){
     if(!response.ok){ throw new Error(data.message || t('ai_error')); }
     lastAiQuota = { tier: data.tier, limit: data.limit, remaining: data.remaining, viaCredit: data.viaCredit, creditsRemaining: data.creditsRemaining };
     renderAiQuotaHint();
-    const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n') || t('ai_no_reply');
+    loadingEl.textContent = lang==='el' ? 'Επαλήθευση αποθηκευμένων δεδομένων…' : 'Verifying saved data…';
+    const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n') || (data.toolTrace?.length ? (lang==='el' ? 'Οι ενέργειες ολοκληρώθηκαν και επαληθεύτηκαν.' : 'Actions completed and verified.') : t('ai_no_reply'));
     if(data.stop_reason === 'max_tokens') throw new Error('Η απάντηση διακόπηκε πριν ολοκληρωθεί. Δεν εφαρμόστηκε καμία αλλαγή· δοκίμασε ξανά με πιο σύντομη περιγραφή.');
     loadingEl.remove();
     aiMessages.push({role:'assistant', content:text});
