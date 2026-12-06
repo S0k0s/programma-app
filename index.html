@@ -5148,6 +5148,20 @@ async function askAI(question){
     aiMessages.push({role:'assistant', content:text});
     await saveAiChatHistory();
     if(authEpoch !== epochAtStart) return;
+    // Native Worker tools persist the canonical profile directly in Firestore.
+    // Rehydrate from the server before rendering the reply so Training/Home do
+    // not continue showing the pre-tool legacy program until logout/login.
+    if(Array.isArray(data.toolTrace) && data.toolTrace.length){
+      try{
+        const fresh = await storage.get('profile');
+        if(authEpoch === epochAtStart && fresh && fresh.value){
+          const serverProfile = migrateProfile(JSON.parse(fresh.value));
+          currentProfile = await migrateStoredWorkoutProgram(serverProfile, fresh.value, epochAtStart);
+          applyProfile(currentProfile);
+          renderExercises(); renderDashboard(); renderTargets(); renderNutritionProgress();
+        }
+      }catch(refreshError){ console.warn('AI profile read-back refresh failed', refreshError); }
+    }
     appendAiBubble('assistant', aiStripUpdateBlocks(text), true);
 
     const profileMatch = text.match(/```profile-update\s*([\s\S]*?)```/);
