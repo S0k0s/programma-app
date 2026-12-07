@@ -2562,10 +2562,10 @@ function buildDay(label, sub, ids){
 const D = (el,en)=>({el,en}); // shorthand for inline {el,en} day label/sub pairs
 const TEMPLATES = {
   gym_upperLower4: {
-    upperA: buildDay(D('Upper A','Upper A'), D('Στήθος / Τρικέφαλος','Chest / Triceps'), ['ua1','ua2','ua3','ua4','ua5','ua6']),
-    lowerA: buildDay(D('Lower A','Lower A'), D('Δύναμη','Strength'), ['la1','la2','la3','la4','la5','la6']),
-    upperB: buildDay(D('Upper B','Upper B'), D('Πλάτη / Ώμοι','Back / Shoulders'), ['ub1','ub2','ub3','ub4','ub5','ub6']),
-    lowerB: buildDay(D('Lower B','Lower B'), D('Όγκος','Volume'), ['lb1','lb2','lb3','lb4','lb5','lb6']),
+    upperA: buildDay(D('Chest & Triceps','Chest & Triceps'), D('Chest / Triceps','Chest / Triceps'), ['ua1','ua2','ua3','ua4','ua5','ua6']),
+    lowerA: buildDay(D('Legs — Strength','Legs — Strength'), D('Legs','Legs'), ['la1','la2','la3','la4','la5','la6']),
+    upperB: buildDay(D('Back & Shoulders','Back & Shoulders'), D('Back / Shoulders','Back / Shoulders'), ['ub1','ub2','ub3','ub4','ub5','ub6']),
+    lowerB: buildDay(D('Legs — Volume','Legs — Volume'), D('Legs','Legs'), ['lb1','lb2','lb3','lb4','lb5','lb6']),
   },
   gym_fullBody3: {
     fullA: buildDay(D('Full Body A','Full Body A'), D('Squat focus','Squat focus'), ['la1','ua1','ua2','ua4','la5','la6']),
@@ -2581,10 +2581,10 @@ const TEMPLATES = {
     legsB: buildDay(D('Legs B','Legs B'), D('Όγκος','Volume'), ['lb1','lb2','lb3','lb4','lb5','lb6']),
   },
   home_upperLower4: {
-    upperA: buildDay(D('Upper A','Upper A'), D('Στήθος / Τρικέφαλος','Chest / Triceps'), ['hua1','hua2','hua3','hua4','hua5','hua6']),
-    lowerA: buildDay(D('Lower A','Lower A'), D('Δύναμη','Strength'), ['hla1','hla2','hla3','hla4','hla5','hla6']),
-    upperB: buildDay(D('Upper B','Upper B'), D('Πλάτη / Ώμοι','Back / Shoulders'), ['hub1','hub2','hub3','hub4','hub5','hub6']),
-    lowerB: buildDay(D('Lower B','Lower B'), D('Όγκος','Volume'), ['hlb1','hlb2','hlb3','hlb4','hlb5','hlb6']),
+    upperA: buildDay(D('Chest & Triceps','Chest & Triceps'), D('Chest / Triceps','Chest / Triceps'), ['hua1','hua2','hua3','hua4','hua5','hua6']),
+    lowerA: buildDay(D('Legs — Strength','Legs — Strength'), D('Legs','Legs'), ['hla1','hla2','hla3','hla4','hla5','hla6']),
+    upperB: buildDay(D('Back & Shoulders','Back & Shoulders'), D('Back / Shoulders','Back / Shoulders'), ['hub1','hub2','hub3','hub4','hub5','hub6']),
+    lowerB: buildDay(D('Legs — Volume','Legs — Volume'), D('Legs','Legs'), ['hlb1','hlb2','hlb3','hlb4','hlb5','hlb6']),
   },
   home_fullBody3: {
     fullA: buildDay(D('Full Body A','Full Body A'), D('Squat focus','Squat focus'), ['hla1','hua1','hua2','hua4','hla5','hla6']),
