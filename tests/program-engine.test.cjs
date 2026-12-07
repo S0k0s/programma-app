@@ -214,3 +214,19 @@ test('legacy Upper A / Lower A names are never shown when a muscle title exists'
   assert.equal(map.upperA.en, 'Chest & Back A');
   assert.equal(map.upperA.el, 'Στήθος & Πλάτη Α');
 });
+
+test('titles never mix languages: a Greek stored title is not shown in English mode', () => {
+  const ex = [{ id: 'a', cat: 'chest', name: 'Bench', sets: 3 }, { id: 'b', cat: 'back', name: 'Row', sets: 3 }];
+  const legacyGreek = AppCore.workoutLabelMap([{ workoutId: 'w1', workoutOrder: 1, workoutName: 'Στήθος & Πλάτη', exercises: ex }]).w1;
+  assert.equal(legacyGreek.en, 'Chest & Back');
+  assert.equal(legacyGreek.el, 'Στήθος & Πλάτη');
+  const userGreekBoth = AppCore.workoutLabelMap([{ workoutId: 'w1', workoutOrder: 1, labels: { en: 'Στήθος & Πλάτη', el: 'Στήθος & Πλάτη' }, labelSource: 'user', exercises: ex }]).w1;
+  assert.deepEqual([userGreekBoth.en, userGreekBoth.el], ['Chest & Back', 'Στήθος & Πλάτη']);
+  const englishOnly = AppCore.workoutLabelMap([{ workoutId: 'w1', workoutOrder: 1, workoutName: 'Chest Day', exercises: ex }]).w1;
+  assert.deepEqual([englishOnly.en, englishOnly.el], ['Chest Day', 'Στήθος & Πλάτη']);
+  // Rename with Greek in the English field keeps English derived; both wrong → rejected.
+  const base = { workoutSequence: [{ workoutId: 'w1', workoutOrder: 1, exercises: ex }] };
+  const renamed = AppCore.renameWorkoutLabels(base, [{ workoutId: 'w1', labels: { en: 'Στήθος', el: 'Στήθος' } }]).profile;
+  assert.equal(AppCore.workoutLabelMap(renamed.workoutSequence).w1.en, 'Chest & Back');
+  assert.throws(() => AppCore.renameWorkoutLabels(base, [{ workoutId: 'w1', labels: { en: 'Στήθος', el: 'Chest' } }]), /label_missing/);
+});
