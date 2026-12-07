@@ -3640,12 +3640,30 @@ const EXTRA_EXERCISE_MEDIA = {
   lying_leg_curl:{src:'assets/exercises/generated/ex_lying_leg_curl_machine.png',start:'lying prone, legs extended',end:'heels curled toward glutes'},
   cable_crunch:{src:'assets/exercises/generated/ex_kneeling_cable_crunch.png',start:'kneeling, rope beside the head',end:'torso flexed toward the floor'},
   pull_up:{src:'assets/exercises/generated/ex_pull_up.png',start:'hanging with arms extended',end:'chin over the bar'},
+  incline_dumbbell_press:{src:'assets/exercises/generated/ex_incline_dumbbell_press.png',start:'dumbbells beside the upper chest on an incline bench',end:'arms extended above the chest'},
+  machine_chest_press:{src:'assets/exercises/generated/ex_machine_chest_press.png',start:'seated with handles beside the chest',end:'handles pressed forward'},
+  reverse_crunch:{src:'assets/exercises/generated/ex_reverse_crunch.png',start:'lying supine with knees bent',end:'knees drawn toward the chest with pelvis curled'},
+  reverse_pec_deck:{src:'assets/exercises/generated/ex_reverse_pec_deck.png',start:'seated facing the reverse pec deck',end:'arms opened backward'},
+  moderate_cardio:{src:'assets/exercises/generated/ex_moderate_cardio.png',start:'walking on a treadmill',end:'controlled moderate stride'},
+  incline_dumbbell_curl:{src:'assets/exercises/generated/ex_incline_dumbbell_curl.png',start:'seated on an incline bench with arms hanging',end:'dumbbells curled toward the shoulders'},
+  hammer_curl:{src:'assets/exercises/generated/ex_hammer_curl.png',start:'standing with neutral-grip dumbbells',end:'dumbbells curled with neutral wrists'},
+  overhead_cable_triceps_extension:{src:'assets/exercises/generated/ex_overhead_cable_triceps_extension.png',start:'rope behind the head with elbows bent',end:'arms extended overhead'},
+  triceps_kickback:{src:'assets/exercises/generated/ex_triceps_kickback.png',start:'hinged forward with elbow bent',end:'arm extended behind the body'},
 };
 // Ordered: the first matching rule wins, so specific variants come before
 // generic ones. A null target means "no asset shows this movement" and stops
 // matching (SVG fallback) instead of showing a misleading picture.
 // Names are lower-cased with Greek/Latin accents stripped before matching.
 const EXERCISE_MEDIA_NAME_RULES = [
+  [/moderate cardio|cardio|aerobic|αεροβ/, 'x:moderate_cardio'],
+  [/reverse pec deck|rear delt fly|reverse fly/, 'x:reverse_pec_deck'],
+  [/reverse crunch/, 'x:reverse_crunch'],
+  [/machine chest press/, 'x:machine_chest_press'],
+  [/incline dumbbell press/, 'x:incline_dumbbell_press'],
+  [/incline dumbbell curl/, 'x:incline_dumbbell_curl'],
+  [/hammer curl/, 'x:hammer_curl'],
+  [/overhead cable triceps extension/, 'x:overhead_cable_triceps_extension'],
+  [/triceps kickback/, 'x:triceps_kickback'],
   [/bicycle crunch/, 'hlb6'],
   [/side plank|πλαγια (πλανκ|σανιδα)/, 'x:side_plank'],
   [/mountain climber/, 'hla6'],

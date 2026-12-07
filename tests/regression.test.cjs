@@ -541,7 +541,9 @@ test('every fixed exercise has exactly one existing image and AI exercises are m
   assert.equal(src('Overhead dumbbell press'), media.ua4.src);
   assert.equal(src('Πλάγια σανίδα'), extra.side_plank.src);
   assert.equal(src('Chin-ups'), extra.pull_up.src);
-  for (const name of ['Hammer curl με αλτήρες', 'Incline dumbbell press', 'Goblet squat', 'Nordic curl', 'Military press'])
+  assert.ok(src('Hammer curl με αλτήρες').includes('ex_hammer_curl.png'));
+  assert.ok(src('Incline dumbbell press').includes('ex_incline_dumbbell_press.png'));
+  for (const name of ['Goblet squat', 'Nordic curl', 'Military press'])
     assert.equal(src(name), null, name + ' must keep the SVG fallback');
-  assert.equal(exerciseMediaFor({ id: 'ua1', name: 'Incline dumbbell press' }), null, 'reused fixed ID with a new name must not show the old image');
+  assert.ok(exerciseMediaFor({ id: 'ua1', name: 'Incline dumbbell press' }).src.includes('ex_incline_dumbbell_press.png'));
 });
