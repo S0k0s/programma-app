@@ -18,10 +18,25 @@
 //   REVENUECAT_SECRET_KEY and REVENUECAT_WEBHOOK_AUTH (see README.md and
 //   IOS-PAYMENTS.md for how to get each one).
 
-const BODY_TEMPLATE = {"templateId":"body-recomposition-v1","version":1,"name":"Body Recomposition — 4-workout cycle","workouts":[{"workoutId":"workout01","workoutName":"Chest & Back","workoutOrder":1,"isOptional":false,"exercises":[{"id":"gb1","name":"Barbell Bench Press","sets":3,"reps":"8-10","rest":150},{"id":"gb2","name":"Incline Dumbbell Press","sets":3,"reps":"10-12","rest":120},{"id":"gb3","name":"Cable Fly","sets":3,"reps":"12-15","rest":75},{"id":"gb4","name":"Lat Pulldown","sets":3,"reps":"10-12","rest":120},{"id":"gb5","name":"Seated Cable Row","sets":3,"reps":"10-12","rest":120},{"id":"gb6","name":"Single Arm Dumbbell Row","sets":2,"reps":"10-12","rest":90}]},{"workoutId":"workout02","workoutName":"Legs & Abs","workoutOrder":2,"isOptional":false,"exercises":[{"id":"gl1","name":"Leg Press","sets":3,"reps":"8-12","rest":150},{"id":"gl2","name":"Romanian Deadlift","sets":3,"reps":"10-12","rest":150},{"id":"gl3","name":"Leg Extension","sets":3,"reps":"12-15","rest":75},{"id":"gl4","name":"Leg Curl","sets":3,"reps":"10-12","rest":90},{"id":"gl5","name":"Standing Calf Raise","sets":3,"reps":"12-15","rest":75},{"id":"gc1","name":"Cable Crunch","sets":3,"reps":"12-15","rest":75},{"id":"gc2","name":"Hanging Knee Raise","sets":3,"reps":"10-15","rest":75},{"id":"gc3","name":"Plank","sets":2,"reps":"30-60 sec","rest":60}]},{"workoutId":"workout03","workoutName":"Biceps, Triceps & Shoulders","workoutOrder":3,"isOptional":false,"exercises":[{"id":"ga1","name":"EZ Bar Curl","sets":3,"reps":"8-12","rest":90},{"id":"ga2","name":"Incline Dumbbell Curl","sets":3,"reps":"10-12","rest":75},{"id":"ga3","name":"Hammer Curl","sets":3,"reps":"10-12","rest":75},{"id":"ga4","name":"Rope Triceps Pushdown","sets":3,"reps":"10-12","rest":75},{"id":"ga5","name":"Overhead Cable Triceps Extension","sets":3,"reps":"10-12","rest":75},{"id":"ga6","name":"Triceps Kickback","sets":2,"reps":"12-15","rest":60},{"id":"gs1","name":"Dumbbell Shoulder Press","sets":3,"reps":"8-12","rest":120},{"id":"gs2","name":"Dumbbell Lateral Raise","sets":3,"reps":"12-15","rest":60},{"id":"gs3","name":"Reverse Pec Deck","sets":2,"reps":"12-15","rest":60}]},{"workoutId":"workout04","workoutName":"Upper Body, Abs & Conditioning","workoutOrder":4,"isOptional":true,"exercises":[{"id":"gb2","name":"Incline Dumbbell Press","sets":2,"reps":"12","rest":90},{"id":"gb7","name":"Machine Chest Press","sets":2,"reps":"12","rest":90},{"id":"gb4","name":"Lat Pulldown","sets":2,"reps":"12","rest":90},{"id":"gb5","name":"Seated Cable Row","sets":2,"reps":"12","rest":90},{"id":"gc1","name":"Cable Crunch","sets":3,"reps":"15","rest":60},{"id":"gc4","name":"Reverse Crunch","sets":3,"reps":"12-15","rest":60},{"id":"cardio01","name":"Moderate Cardio","sets":1,"reps":"20-25 min","rest":0,"durationSec":1500}]}],"nutrition":{"goal":"recomp","mode":"manual","targets":{"kcal":2500,"protein":160,"carbs":285,"fat":80},"foodBudget":150,"mealCount":6,"dietaryNotes":"Χωρίς αυγά και γάλα. Προϊόντα χωρίς λακτόζη όπου είναι κατάλληλα. Επιτρέπονται τορτίγιες πρωτεΐνης."}};
+import AppCore from './lib/app-core.js';
+import EXERCISE_LIBRARY from './lib/exercise-library.json' with { type: 'json' };
+import BODY_TEMPLATE from './program_templates/body-recomposition-v1.json' with { type: 'json' };
 const FIREBASE_PROJECT_ID = 'gym-app-f99d6';
 // public identifier, same as firebase-config.js — split in two so the dashboard editor can't mask/alter it
 const FIREBASE_API_KEY = 'AIzaSyDMXY7bYlH7' + 'Nm2SCi0CFJj-7qAWPW4hTzI';
+// External endpoints. Production always uses Google/Anthropic. The local
+// acceptance harness (tests/e2e) sets AICOACH_EMULATOR=1 with a demo-* project
+// to run this exact Worker against the Firebase emulators and a scripted
+// Anthropic stub; a non-demo project id is refused so production cannot be
+// pointed elsewhere by configuration.
+let ENDPOINTS = { firestore: 'https://firestore.googleapis.com', identity: 'https://identitytoolkit.googleapis.com', anthropic: 'https://api.anthropic.com', projectId: FIREBASE_PROJECT_ID, emulator: false, testOrigin: null };
+function configureEndpoints(env) {
+  if (env && env.AICOACH_EMULATOR === '1' && /^demo-[a-z0-9-]+$/.test(env.AICOACH_EMULATOR_PROJECT || '')) {
+    ENDPOINTS = { firestore: env.AICOACH_FIRESTORE_URL, identity: env.AICOACH_AUTH_URL + '/identitytoolkit.googleapis.com', anthropic: env.AICOACH_ANTHROPIC_URL, projectId: env.AICOACH_EMULATOR_PROJECT, emulator: true, testOrigin: env.AICOACH_TEST_ORIGIN || null };
+  }
+}
+function firestoreBase() { return `${ENDPOINTS.firestore}/v1/projects/${ENDPOINTS.projectId}`; }
+function firestoreRootName() { return `projects/${ENDPOINTS.projectId}/databases/(default)/documents`; }
 const ADMIN_EMAIL = 'sokratispoun@gmail.com';
 const APP_URL = 'https://s0k0s.github.io/programma-app/';
 
@@ -55,136 +70,132 @@ const ONBOARDING_FREE_MESSAGE_LIMIT = 25;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_SYSTEM_CHARS = 30000;
 const MAX_MESSAGES = 30;
+const WORKER_VERSION = '2026-12-07.1';
 const COACH_CAPABILITIES = {
-  version: '2026-12-04.2',
+  version: WORKER_VERSION,
+  workerVersion: WORKER_VERSION,
+  workoutSchemaVersion: AppCore.WORKOUT_SCHEMA_VERSION,
   model: AI_MODEL,
-  actions: {
-    getActiveWorkoutProgram: true,
-    replaceWorkoutProgram: true,
-    applyProgramTemplate: true,
-    createWorkout: true,
-    updateWorkout: true,
-    deleteWorkout: true,
-    reorderWorkouts: true,
-    addExercise: true,
-    removeExercise: true,
-    replaceExercise: true,
-    updateExerciseParameters: true,
-    setWorkoutOptional: true,
-    getNextWorkout: true,
-    getWorkoutHistory: true,
-    getExerciseHistory: true,
-    getUserProfile: true,
-    getProgress: true,
-    getNutritionTargets: true,
-    updateNutritionTargets: true,
-    setNutritionMode: true,
-    getDietaryPreferences: true,
-    updateDietaryPreferences: true,
-    getMealPlan: true,
-    replaceMealPlan: true,
-    updateMeal: true,
-    getNutritionHistory: true,
-  },
-  execution: 'native Anthropic tools with authenticated Worker execution and read-back verification',
+  actions: {},
+  execution: 'native Anthropic tools; shared lib/app-core.js validation; Firestore transaction; read-back verification',
 };
+const EXERCISE_INPUT = {
+  type: 'object',
+  description: 'Exercise. Give exerciseId (ex_* canonical ID) or the English name; the app maps names to its library.',
+  properties: {
+    exerciseId: { type: 'string' }, name: { type: 'string' },
+    sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'string', maxLength: 20 },
+    rest: { type: 'integer', minimum: 0, maximum: 300 }, targetWeight: { type: 'number' }, rir: { type: 'number' },
+    durationSec: { type: 'integer' }, cat: { type: 'string', enum: ['chest', 'back', 'shoulders', 'arms', 'legs', 'core', 'cardio'] },
+  },
+  additionalProperties: false,
+};
+const LABELS_INPUT = { type: 'object', description: 'Display title in both languages.', properties: { en: { type: 'string', maxLength: 60 }, el: { type: 'string', maxLength: 60 } }, additionalProperties: false };
+const WID = { type: 'string', description: 'workoutId from getActiveWorkoutProgram' };
+const obj = (props, required) => ({ type: 'object', properties: props, required: required || [], additionalProperties: false });
 const COACH_TOOLS = [
-  {name:'getNutritionTargets',description:'Read the authenticated user nutrition targets and mode.',input_schema:{type:'object',properties:{},additionalProperties:false}},
-  {name:'updateNutritionTargets',description:'Set authenticated user manual nutrition targets.',input_schema:{type:'object',required:['kcal','protein','carbs','fat'],properties:{kcal:{type:'number'},protein:{type:'number'},carbs:{type:'number'},fat:{type:'number'},water:{type:'number'},mode:{type:'string',enum:['manual','auto']}},additionalProperties:false}},
-  {name:'getActiveWorkoutProgram',description:'Read the authenticated user active workout sequence.',input_schema:{type:'object',properties:{},additionalProperties:false}},
-  {name:'replaceWorkoutProgram',description:'Atomically replace the authenticated user workout sequence; history is preserved.',input_schema:{type:'object',required:['workouts'],properties:{workouts:{type:'array',items:{type:'object',required:['workoutId','workoutName','workoutOrder','exercises'],properties:{workoutId:{type:'string'},workoutName:{type:'string'},workoutOrder:{type:'number'},isOptional:{type:'boolean'},exercises:{type:'array'}}}}},additionalProperties:false}},
-  {name:'applyProgramTemplate',description:'Apply a validated built-in program template by ID without generating its exercises.',input_schema:{type:'object',required:['templateId'],properties:{templateId:{type:'string',enum:['body-recomposition-v1']},applyNutrition:{type:'boolean'},applyTraining:{type:'boolean'}},additionalProperties:false}},
+  { name: 'getActiveWorkoutProgram', description: "Read the user's saved workout program (workoutIds, titles, exercises). Call before changing workouts.", input_schema: obj({}) },
+  { name: 'getNextWorkout', description: 'Read the next suggested workout.', input_schema: obj({}) },
+  { name: 'applyProgramTemplate', description: 'Apply a built-in validated template by ID. Never send its exercises.', input_schema: obj({ templateId: { type: 'string', enum: ['body-recomposition-v1'] }, applyTraining: { type: 'boolean' }, applyNutrition: { type: 'boolean' } }, ['templateId']) },
+  { name: 'replaceWorkoutProgram', description: 'Replace the whole workout sequence. Only for an explicit full-program rewrite; keep existing workoutIds for workouts that stay.', input_schema: obj({ workouts: { type: 'array', maxItems: 20, items: obj({ workoutId: { type: 'string' }, labels: LABELS_INPUT, isOptional: { type: 'boolean' }, exercises: { type: 'array', minItems: 1, maxItems: 20, items: EXERCISE_INPUT } }, ['exercises']) } }, ['workouts']) },
+  { name: 'createWorkout', description: 'Add a new workout to the sequence.', input_schema: obj({ labels: LABELS_INPUT, isOptional: { type: 'boolean' }, position: { type: 'integer', minimum: 1 }, exercises: { type: 'array', minItems: 1, maxItems: 20, items: EXERCISE_INPUT } }, ['exercises']) },
+  { name: 'updateWorkout', description: "Replace one workout's exercise list and/or optional flag.", input_schema: obj({ workoutId: WID, isOptional: { type: 'boolean' }, exercises: { type: 'array', minItems: 1, maxItems: 20, items: EXERCISE_INPUT } }, ['workoutId']) },
+  { name: 'deleteWorkout', description: 'Remove one workout. History is kept.', input_schema: obj({ workoutId: WID }, ['workoutId']) },
+  { name: 'reorderWorkouts', description: 'Set the workout order; list every workoutId exactly once.', input_schema: obj({ workoutIds: { type: 'array', items: { type: 'string' } } }, ['workoutIds']) },
+  { name: 'setWorkoutOptional', description: 'Mark a workout optional or required.', input_schema: obj({ workoutId: WID, isOptional: { type: 'boolean' } }, ['workoutId', 'isOptional']) },
+  { name: 'addExercise', description: 'Add one exercise to a workout.', input_schema: obj({ workoutId: WID, exercise: EXERCISE_INPUT, position: { type: 'integer', minimum: 1 } }, ['workoutId', 'exercise']) },
+  { name: 'removeExercise', description: 'Remove one exercise from a workout.', input_schema: obj({ workoutId: WID, exerciseId: { type: 'string' } }, ['workoutId', 'exerciseId']) },
+  { name: 'replaceExercise', description: 'Swap one exercise for another in the same position; keeps sets/reps/rest unless given.', input_schema: obj({ workoutId: WID, exerciseId: { type: 'string', description: 'exercise to replace' }, exercise: EXERCISE_INPUT }, ['workoutId', 'exerciseId', 'exercise']) },
+  { name: 'updateExerciseParameters', description: 'Change sets, reps, rest, target weight, RIR or duration of one exercise.', input_schema: obj({ workoutId: WID, exerciseId: { type: 'string' }, sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'string', maxLength: 20 }, rest: { type: 'integer', minimum: 0, maximum: 300 }, targetWeight: { type: 'number' }, rir: { type: 'number' }, durationSec: { type: 'integer' } }, ['workoutId', 'exerciseId']) },
+  { name: 'renameWorkoutLabels', description: "Change only the display titles of the user's workouts (IDs and exercises stay). Give both en and el. reset:true returns to the automatic title.", input_schema: obj({ renames: { type: 'array', minItems: 1, maxItems: 20, items: obj({ workoutId: WID, en: { type: 'string', maxLength: 60 }, el: { type: 'string', maxLength: 60 }, reset: { type: 'boolean' } }, ['workoutId']) } }, ['renames']) },
+  { name: 'getNutritionTargets', description: 'Read daily nutrition targets and mode.', input_schema: obj({}) },
+  { name: 'updateNutritionTargets', description: 'Set manual daily targets; send only the values that change.', input_schema: obj({ kcal: { type: 'number' }, protein: { type: 'number' }, carbs: { type: 'number' }, fat: { type: 'number' } }) },
+  { name: 'setNutritionMode', description: 'Switch nutrition targets between manual and automatic.', input_schema: obj({ mode: { type: 'string', enum: ['manual', 'auto'] } }, ['mode']) },
+  { name: 'getDietaryPreferences', description: 'Read dietary notes and food budget.', input_schema: obj({}) },
+  { name: 'updateDietaryPreferences', description: 'Save dietary notes and/or weekly food budget.', input_schema: obj({ dietaryNotes: { type: 'string', maxLength: 500 }, foodBudget: { type: 'number' } }) },
+  { name: 'getMealPlan', description: 'Read the custom meal options.', input_schema: obj({}) },
+  { name: 'replaceMealPlan', description: 'Replace meal options for meal keys (breakfast, snack1, lunch, snack2, dinner, presleep); 3-10 options each with quantities.', input_schema: obj({ meals: { type: 'object', additionalProperties: { type: 'array', items: { type: 'string', maxLength: 200 } } } }, ['meals']) },
+  { name: 'getWorkoutHistory', description: 'Read recent completed workouts.', input_schema: obj({}) },
+  { name: 'getProgress', description: 'Read completion progress.', input_schema: obj({}) },
+  { name: 'getUserProfile', description: 'Read basic profile data.', input_schema: obj({}) },
 ];
-const GENERIC_TOOL_NAMES = ['createWorkout','updateWorkout','deleteWorkout','reorderWorkouts','addExercise','removeExercise','replaceExercise','updateExerciseParameters','setWorkoutOptional','getNextWorkout','getWorkoutHistory','getExerciseHistory','getUserProfile','getProgress','getDietaryPreferences','updateDietaryPreferences','getMealPlan','replaceMealPlan','updateMeal','getNutritionHistory'];
-for (const name of GENERIC_TOOL_NAMES) COACH_TOOLS.push({name,description:'Authenticated AI Coach action: '+name,input_schema:{type:'object',additionalProperties:true}});
+for (const t of COACH_TOOLS) COACH_CAPABILITIES.actions[t.name] = true;
+COACH_CAPABILITIES.actions.readBackVerification = true;
+const PROGRAM_TEMPLATES = { 'body-recomposition-v1': BODY_TEMPLATE };
+const PROGRAM_BACKUP_DOC = 'program-template-backup-v1';
 
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Executes one native tool for the authenticated uid only. Reads return data;
+// writes run AppCore.applyCoachAction on the stored profile inside a Firestore
+// transaction (precondition on updateTime, so a concurrent edit is never
+// overwritten), save a one-step restore point in the same commit, then read
+// the document back and compare it byte-for-byte with what was written.
 async function executeCoachTool(name, input, accessToken, uid) {
-  const profile = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
-  const legacyKeys = ['upperA','lowerA','upperB','lowerB','fullA','fullB','fullC','pushA','pullA','legsA','pushB','pullB','legsB'];
-  const legacy = profile.customDays && typeof profile.customDays === 'object' ? profile.customDays : {};
-  const seq = Array.isArray(profile.workoutSequence) && profile.workoutSequence.length
-    ? profile.workoutSequence.slice()
-    : legacyKeys.concat(Object.keys(legacy).filter(k => !legacyKeys.includes(k))).filter((k,i,a)=>a.indexOf(k)===i)
-      .map((key,i) => {
-        const rows = Array.isArray(legacy[key]) ? legacy[key] : (Array.isArray(profile[key]) ? profile[key] : []);
-        return rows.length ? {workoutId:key, workoutName:key, workoutOrder:i+1, isOptional:false, exercises:rows.slice()} : null;
-      }).filter(Boolean);
-  const validateSequence = (nextSeq) => {
-    if(!Array.isArray(nextSeq) || !nextSeq.length || nextSeq.length>20) throw new Error('invalid_workout_sequence');
-    const orders = new Set();
-    for(const w of nextSeq){
-      if(!w || typeof w.workoutId!=='string' || !w.workoutId || !Array.isArray(w.exercises) || !w.exercises.length) throw new Error('invalid_workout');
-      if(orders.has(w.workoutOrder)) throw new Error('duplicate_workout_order'); orders.add(w.workoutOrder);
-      for(const e of w.exercises){ if(!e || typeof e.id!=='string' || !e.id || !e.name) throw new Error('invalid_exercise'); }
+  const ctx = { library: EXERCISE_LIBRARY, templates: PROGRAM_TEMPLATES, now: new Date().toISOString() };
+  if (!COACH_TOOLS.some(t => t.name === name)) { const e = new Error('unsupported_tool'); e.code = 'unsupported_tool'; throw e; }
+  if (!AppCore.isWriteAction(name)) {
+    const profile = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
+    const outcome = AppCore.applyCoachAction(profile, name, input, ctx);
+    return { write: false, status: 'ok', verified: true, result: outcome.result };
+  }
+  const root = `${firestoreBase()}/databases/(default)/documents`;
+  const profileName = `${firestoreRootName()}/users/${encodeURIComponent(uid)}/data/profile`;
+  const backupName = `${firestoreRootName()}/users/${encodeURIComponent(uid)}/data/${PROGRAM_BACKUP_DOC}`;
+  const headers = { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const begin = await fetch(root + ':beginTransaction', { method: 'POST', headers, body: JSON.stringify({ options: { readWrite: {} } }) });
+    if (!begin.ok) throw new Error('firestore_transaction_begin_failed');
+    const { transaction } = await begin.json();
+    const read = await fetch(root + ':batchGet', { method: 'POST', headers, body: JSON.stringify({ documents: [profileName], transaction }) });
+    if (!read.ok) throw new Error('firestore_transaction_read_failed');
+    const rows = await read.json();
+    const found = (rows.find(r => r.found) || {}).found;
+    const raw = found && found.fields && found.fields.value && found.fields.value.stringValue;
+    const rollback = () => fetch(root + ':rollback', { method: 'POST', headers, body: JSON.stringify({ transaction }) }).catch(() => {});
+    if (!raw) { await rollback(); throw new Error('profile_not_found'); }
+    let profile; try { profile = JSON.parse(raw); } catch (e) { await rollback(); throw new Error('profile_unreadable'); }
+    let outcome;
+    try { outcome = AppCore.applyCoachAction(profile, name, input, ctx); } catch (e) { await rollback(); throw e; }
+    if (!outcome.write) { await rollback(); return { write: false, status: 'noop', verified: true, result: outcome.result }; }
+    const serialized = JSON.stringify(outcome.profile);
+    const backup = JSON.stringify({ ownerUid: uid, createdAt: ctx.now, source: 'ai-coach:' + name, profile });
+    const commit = await fetch(root + ':commit', {
+      method: 'POST', headers,
+      body: JSON.stringify({ transaction, writes: [
+        { update: { name: profileName, fields: { value: { stringValue: serialized } } }, currentDocument: { updateTime: found.updateTime } },
+        { update: { name: backupName, fields: { value: { stringValue: backup } } } },
+      ] }),
+    });
+    if (!commit.ok) {
+      // Nothing was written: a failed commit is atomic. Retry once on a
+      // concurrent-modification conflict; otherwise report the failure.
+      const status = commit.status;
+      if ((status === 409 || status === 400) && attempt === 0) continue;
+      throw new Error('firestore_write_failed_no_changes_saved');
     }
-  };
-  const save = async (nextSeq, extra={}) => {
-    validateSequence(nextSeq);
-    const existing = await firestoreGetUserDoc(accessToken, uid, 'profile') || {};
-    const backupId = 'program-backup-' + new Date().toISOString().replace(/[:.]/g,'-');
-    await firestoreSetUserDoc(accessToken, uid, backupId, {workoutSequence:existing.workoutSequence||[], profile:existing, createdAt:new Date().toISOString()});
-    const n = Object.assign({}, profile, extra, {schemaVersion:2, workoutSequence:nextSeq});
-    try { await firestoreSetUserDoc(accessToken, uid, 'profile', n); }
-    catch(e){ await firestoreSetUserDoc(accessToken, uid, 'profile', existing).catch(()=>{}); throw e; }
-    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
-    if(!readback || JSON.stringify(readback.workoutSequence)!==JSON.stringify(nextSeq)){ await firestoreSetUserDoc(accessToken, uid, 'profile', existing).catch(()=>{}); throw new Error('workout_readback_failed'); }
-    return readback;
-  };
-  if(name === 'getNutritionTargets') return {mode:profile.nutritionMode || 'auto', targets:profile.targets || null, manualTargets:profile.manualTargets || null};
-  if(name === 'updateNutritionTargets') {
-    const n = Object.assign({}, profile, {nutritionMode: input.mode || 'manual', targets:{kcal:input.kcal, protein:input.protein, carbs:input.carbs, fat:input.fat}, manualTargets:{water:input.water || null}});
-    await firestoreSetUserDoc(accessToken, uid, 'profile', n);
-    const readback = await firestoreGetUserDoc(accessToken, uid, 'profile');
-    return {ok:!!readback && JSON.stringify(readback.targets) === JSON.stringify(n.targets), targets:readback && readback.targets};
+    const readback = await fetch(firestoreDocUrl(uid, 'profile'), { headers: { Authorization: `Bearer ${accessToken}` } });
+    const doc = readback.ok ? await readback.json() : null;
+    const stored = doc && doc.fields && doc.fields.value && doc.fields.value.stringValue;
+    if (stored !== serialized) throw new Error('readback_mismatch');
+    return { write: true, status: 'ok', verified: true, digest: await sha256Hex(serialized), result: Object.assign({ verified: true, saved: true }, outcome.result) };
   }
-  if(name === 'getActiveWorkoutProgram') return {workoutSequence:seq, source:Array.isArray(profile.workoutSequence) && profile.workoutSequence.length ? 'workoutSequence' : (seq.length ? 'legacy-migrated' : 'empty')};
-  if(name === 'getNextWorkout') {
-    const last = profile.lastCompletedWorkout;
-    const ordered = seq.slice().sort((a,b)=>(a.workoutOrder||0)-(b.workoutOrder||0));
-    const i = ordered.findIndex(w=>w.workoutId===last);
-    const next = ordered.find((w,j)=>j > i && !w.isOptional) || ordered.find(w=>!w.isOptional) || ordered[0] || null;
-    return {nextWorkout:next, lastCompletedWorkout:last || null, currentCycle:profile.currentCycle||1};
-  }
-  if(name === 'getWorkoutHistory') return {history:profile.completionHistory||[]};
-  if(name === 'getExerciseHistory') return {history:profile.exerciseHistory||{}, exerciseId:input.exerciseId||null};
-  if(name === 'getUserProfile') return {profile:{name:profile.name, goal:profile.goal, weightKg:profile.weightKg, heightCm:profile.heightCm, age:profile.age, experience:profile.experience}};
-  if(name === 'getProgress') return {workoutHistory:profile.completionHistory||[], measurements:profile.measurements||{}};
-  if(name === 'createWorkout') {
-    const w=Object.assign({workoutOrder:seq.length+1,isOptional:false},input); if(!w.workoutId||!Array.isArray(w.exercises)) throw new Error('invalid_workout');
-    const rb=await save(seq.concat([w])); return {ok:true,workout:rb.workoutSequence.at(-1)};
-  }
-  if(name === 'updateWorkout') {
-    const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found');
-    seq[i]=Object.assign({},seq[i],input); const rb=await save(seq); return {ok:true,workout:rb.workoutSequence[i]};
-  }
-  if(name === 'deleteWorkout') { const next=seq.filter(w=>w.workoutId!==input.workoutId); if(next.length===seq.length) throw new Error('workout_not_found'); const rb=await save(next); return {ok:true,count:rb.workoutSequence.length}; }
-  if(name === 'reorderWorkouts') { const order=input.workoutIds||[]; const next=seq.slice().sort((a,b)=>order.indexOf(a.workoutId)-order.indexOf(b.workoutId)).map((w,i)=>Object.assign({},w,{workoutOrder:i+1})); const rb=await save(next); return {ok:true,workoutSequence:rb.workoutSequence}; }
-  if(name === 'setWorkoutOptional') { const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found'); seq[i]=Object.assign({},seq[i],{isOptional:!!input.isOptional}); const rb=await save(seq); return {ok:true,isOptional:rb.workoutSequence[i].isOptional}; }
-  if(['addExercise','removeExercise','replaceExercise','updateExerciseParameters'].includes(name)) {
-    const i=seq.findIndex(w=>w.workoutId===input.workoutId); if(i<0) throw new Error('workout_not_found'); const ex=seq[i].exercises||[];
-    if(name==='addExercise') ex.push(input.exercise);
-    if(name==='removeExercise') seq[i].exercises=ex.filter(e=>e.id!==input.exerciseId);
-    if(name==='replaceExercise'){const j=ex.findIndex(e=>e.id===input.exerciseId); if(j<0) throw new Error('exercise_not_found'); ex[j]=input.exercise;}
-    if(name==='updateExerciseParameters'){const j=ex.findIndex(e=>e.id===input.exerciseId); if(j<0) throw new Error('exercise_not_found'); ex[j]=Object.assign({},ex[j],input.parameters);}
-    if(name==='addExercise') seq[i].exercises=ex;
-    const rb=await save(seq); return {ok:true,workout:rb.workoutSequence[i]};
-  }
-  if(name==='getDietaryPreferences') return {dietaryNotes:profile.dietaryNotes||'',budget:profile.foodBudget||null,mealCount:Object.keys(profile.customMeals||{}).length||6};
-  if(name==='updateDietaryPreferences'){const rb=await save(seq,{dietaryNotes:String(input.dietaryNotes||''),foodBudget:input.budget||null}); return {ok:true,dietaryNotes:rb.dietaryNotes,foodBudget:rb.foodBudget};}
-  if(name==='getMealPlan') return {customMeals:profile.customMeals||{}};
-  if(name==='replaceMealPlan'||name==='updateMeal'){const rb=await save(seq,{customMeals:input.meals||input.customMeals||profile.customMeals||{}}); return {ok:true,customMeals:rb.customMeals||{}};}
-  if(name==='getNutritionHistory') return {history:profile.nutritionHistory||[]};
-  if(name === 'replaceWorkoutProgram') {
-    const readback=await save(input.workouts,{nextWorkout:input.workouts[0].workoutId}); return {ok:true,count:readback.workoutSequence.length};
-  }
-  if(name === 'applyProgramTemplate') {
-    if(input.templateId !== 'body-recomposition-v1') throw new Error('unknown_template');
-    const template = BODY_TEMPLATE;
-    const next = input.applyTraining === false ? seq : template.workouts;
-    const extra = input.applyNutrition === false ? {} : {nutritionMode:'manual',targets:template.nutrition.targets,manualTargets:{water:2.5},foodBudget:template.nutrition.foodBudget,dietaryNotes:template.nutrition.dietaryNotes};
-    const readback=await save(next,extra); return {ok:true,templateId:input.templateId,workouts:readback.workoutSequence.length,entries:readback.workoutSequence.reduce((n,w)=>n+w.exercises.length,0),targets:readback.targets||null};
-  }
-  throw new Error('unsupported_tool');
+  throw new Error('firestore_write_conflict_no_changes_saved');
+}
+
+const SUCCESS_CLAIM_RE = /(αποθηκε[υύ]τηκ|αποθήκευσα|ενημερ[ωώ]θηκ|ενημέρωσα|εφαρμ[οό]στηκ|εφάρμοσα|άλλαξα|αλλαξα|άλλαξε|μετονομ|προστέθηκ|πρόσθεσα|αντικατέστησα|αφαίρεσα|\bsaved\b|\bupdated\b|\bapplied\b|\bchanged\b|\brenamed\b|\breplaced\b|\badded\b|\bremoved\b)/i;
+function noSavedChangeText(lang) {
+  return lang === 'en'
+    ? 'No change was saved. The AI Coach did not run a save action, so your program and targets are unchanged. Please ask again.'
+    : 'Δεν αποθηκεύτηκε καμία αλλαγή. Ο AI Coach δεν εκτέλεσε ενέργεια αποθήκευσης, οπότε το πρόγραμμα και οι στόχοι σου έμειναν ίδιοι. Ζήτησέ το ξανά.';
+}
+function truncatedText(lang) {
+  return lang === 'en'
+    ? 'The reply was cut off before the action details were complete. Nothing was saved. Please ask again with a shorter request.'
+    : 'Η απάντηση διακόπηκε πριν ολοκληρωθούν τα στοιχεία της ενέργειας. Δεν αποθηκεύτηκε τίποτα. Ζήτησέ το ξανά πιο σύντομα.';
 }
 
 function base64url(bytes) {
@@ -225,6 +236,7 @@ async function hmacSha256Hex(secret, message) {
 // both Identity Toolkit (admin user deletion) and Firestore (subscription /
 // quota reads+writes), since both use the same service account.
 async function getServiceAccountAccessToken(env) {
+  if (ENDPOINTS.emulator) return 'owner';
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_KEY);
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: 'RS256', typ: 'JWT' };
@@ -262,7 +274,7 @@ async function getServiceAccountAccessToken(env) {
 // Google's servers do that check and hand back the decoded claims.
 async function verifyIdToken(idToken) {
   if (!idToken) return null;
-  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`, {
+  const res = await fetch(`${ENDPOINTS.identity}/v1/accounts:lookup?key=${FIREBASE_API_KEY}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken }),
@@ -285,7 +297,7 @@ async function isVerifiedAdminToken(idToken) {
 // ---------- Firestore REST helpers (users/{uid}/data/{docId} docs only) ----------
 
 function firestoreDocUrl(uid, docId) {
-  return `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${uid}/data/${encodeURIComponent(docId)}`;
+  return `${firestoreBase()}/databases/(default)/documents/users/${uid}/data/${encodeURIComponent(docId)}`;
 }
 
 // Mirrors the client's own storage shim (index.html's `storage.get/set`):
@@ -317,11 +329,12 @@ async function firestoreSetUserDoc(accessToken, uid, docId, obj) {
 // Atomic read-modify-write for per-user counters. Firestore's transaction
 // prevents two simultaneous requests from both spending the same allowance.
 async function firestoreRunUserTransaction(accessToken, uid, docId, mutate) {
-  const root = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+  const root = `${firestoreBase()}/databases/(default)/documents`;
   const begin = await fetch(root + ':beginTransaction', { method:'POST', headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'}, body:JSON.stringify({options:{readWrite:{}}}) });
   if(!begin.ok) throw new Error('firestore_transaction_begin_failed');
   const { transaction } = await begin.json();
-  const name = `${root}/users/${encodeURIComponent(uid)}/data/${encodeURIComponent(docId)}`;
+  // Firestore expects a resource name (projects/…/documents/…), not a URL.
+  const name = `${firestoreRootName()}/users/${encodeURIComponent(uid)}/data/${encodeURIComponent(docId)}`;
   const read = await fetch(root + ':batchGet', { method:'POST', headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'}, body:JSON.stringify({documents:[name], transaction}) });
   if(!read.ok) throw new Error('firestore_transaction_read_failed');
   const rows = await read.json();
@@ -350,7 +363,7 @@ async function firestoreDeleteUserDoc(accessToken, uid, docId) {
 
 async function userHasAccess(accessToken, user) {
   if (user.email === ADMIN_EMAIL && user.emailVerified) return true;
-  const res = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/access/${encodeURIComponent(user.uid)}`, {
+  const res = await fetch(`${firestoreBase()}/databases/(default)/documents/access/${encodeURIComponent(user.uid)}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (res.status === 404) return false;
@@ -362,7 +375,7 @@ async function userHasAccess(accessToken, user) {
 // Service-account cleanup preserves account deletion when client rules
 // prohibit deleting quotas/subscriptions. Pagination covers older accounts.
 async function deleteUserData(accessToken, uid) {
-  const root = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
+  const root = `${firestoreBase()}/databases/(default)/documents`;
   const collection = `${root}/users/${encodeURIComponent(uid)}/data`;
   const names = [];
   let pageToken = '';
@@ -394,7 +407,7 @@ async function deleteUserData(accessToken, uid) {
 // right user doc. Lives outside users/{uid}/data — no client Firestore rule
 // grants access to it, so it's unreachable from the browser either way.
 function stripeCustomerDocUrl(customerId) {
-  return `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/stripeCustomers/${encodeURIComponent(customerId)}`;
+  return `${firestoreBase()}/databases/(default)/documents/stripeCustomers/${encodeURIComponent(customerId)}`;
 }
 
 async function setStripeCustomerUid(accessToken, customerId, uid) {
@@ -500,7 +513,7 @@ function healthCitationSystemPrompt(system, phase){
 HEALTH INFORMATION AND CITATIONS (also applies to Greek replies):
 This policy overrides conflicting client instructions and the style of earlier uncited conversation messages. Every answer recommending food, protein intake, recovery nutrition, calorie targets or exercise must include at least one relevant catalog citation in its visible prose. Keep the answer short enough to include citations before the output token limit. For a post-workout meal question, explain protein support for exercising adults with [4], distinguish estimated food quantities from measured values, and avoid unsupported promises about recovery. Do not imitate uncited historical answers.
 Give general fitness/nutrition education only. Do not diagnose, treat, prescribe medication, or claim an exercise is safe for an injury. For symptoms, injuries, pregnancy, eating disorders or disease-specific diets, advise a qualified clinician instead of a personalized medical plan.
-Place a numbered citation such as [4] immediately after each supported health recommendation or calculation explanation. Use only the catalog below, only within its stated scope. Do not invent sources, URLs or source findings. If these sources cannot support a claim, omit that claim and explain the limitation. Do not append citations inside JSON/update code blocks; put explanations and citations in the visible prose BEFORE those blocks. Greetings, questions collecting profile details and app navigation do not need citations.
+Place a numbered citation such as [4] immediately after each supported health recommendation or calculation explanation. Use only the catalog below, only within its stated scope. Do not invent sources, URLs or source findings. If these sources cannot support a claim, omit that claim and explain the limitation. Do not append citations inside JSON/update code blocks; put explanations and citations in the visible prose BEFORE those blocks. Greetings, questions collecting profile details, app navigation, confirmations of saved app changes and plain data reads do not need citations.
 [1] Mifflin–St Jeor, 1990: resting energy equation in healthy adults. https://pubmed.ncbi.nlm.nih.gov/2305711/
 [2] FAO/WHO/UNU, 2004: energy requirements and physical activity level. https://www.fao.org/4/y5686e/y5686e00.htm
 [3] Hall et al., 2011: dynamic energy imbalance and weight change, not a guarantee of linear weight loss. https://pubmed.ncbi.nlm.nih.gov/21872751/
@@ -522,6 +535,13 @@ TRAINING AND NUTRITION STANDARD (general coaching, not a medical prescription):
 Choose the split from days per week and level: 1-3 days full body; 4-5 days upper/lower; 6-7 days push/pull/legs. A body-part bro split is only appropriate for an advanced lifter training 5+ days. If a beginner asks for 6-7 days, recommend 3-4 full-body days first. Never put chest and legs on the same day except a full-body day. Do not pair a heavy push with legs.
 Exercise count is determined by the user's requested program; never silently remove exercises. Flag excessive volume as a warning, but preserve the requested data. Compounds first, then accessories. Rest about 90-180s on compounds and 45-90s on accessories. Leave 1-3 reps in reserve. Progress load or reps when the top of the rep range is clean. Start the plan with one short warm-up sentence. Home programs use bodyweight, bands, a backpack, a park bar, or a chair only. The app supports numbered workoutSequence programs independent of weekdays and optional workouts when the capability registry reports them available.
 Protein stays about 1.6-2.2 g/kg by goal. Prefer realistic Greek and Mediterranean meals with portions. In Greek, write naturally (πρόγραμμα, προπόνηση, θερμίδες, πρωτεΐνη) and do not call yourself a doctor or a dietitian. Say this is general coaching, not medical advice.
+`;
+
+const COACH_TOOL_POLICY = `
+APP ACTIONS (native tools):
+Every change to the user's workouts, workout titles, nutrition targets, dietary preferences or meal options must be made with a tool call in this turn. Never write JSON update blocks. Read the program with getActiveWorkoutProgram before changing workouts and use its workoutId/exerciseId values. For the Body Recomposition program call applyProgramTemplate with templateId only. Use renameWorkoutLabels for title-only changes and give both en and el titles.
+Say a change is saved only when the tool result has ok:true and verified:true, and name only what the result shows. If a tool returns an error, say plainly that nothing was saved and why. Never describe a change as done without such a tool result.
+A confirmation of a saved change, a rename or a data read needs no citations or study references: reply in 1-3 short, natural sentences in the user's language.
 `;
 
 async function handleAiProxy(body, cors, env) {
@@ -582,52 +602,87 @@ async function handleAiProxy(body, cors, env) {
   }
 
   try {
+    const lang = body.lang === 'en' ? 'en' : 'el';
     const requestedMaxTokens = Math.min(Number(body.max_tokens) || 600, AI_MAX_TOKENS_CAP);
+    // Native tools are offered only to the signed-in coach chat. Onboarding
+    // and food-photo phases never write through tools.
+    const toolsEnabled = body.phase === 'coach';
     const requestPayload = {
       model: AI_MODEL,
       max_tokens: requestedMaxTokens,
-      system: healthCitationSystemPrompt(body.system, body.phase),
+      system: healthCitationSystemPrompt(body.system, body.phase) + (toolsEnabled ? COACH_TOOL_POLICY : ''),
       messages,
-      tools: COACH_TOOLS,
-      tool_choice: {type:'auto'},
     };
-    let anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'x-client-trace-id': traceId,
-      },
-      body: JSON.stringify(requestPayload),
-    });
-    let data = await anthropicRes.json();
+    if (toolsEnabled) { requestPayload.tools = COACH_TOOLS; requestPayload.tool_choice = { type: 'auto' }; }
+    const callAnthropic = async (payload) => {
+      const res = await fetch(`${ENDPOINTS.anthropic}/v1/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'x-client-trace-id': traceId },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(55000),
+      });
+      let json; try { json = await res.json(); } catch (e) { json = { error: { type: 'invalid_provider_response' } }; }
+      return { res, json };
+    };
+    let conversation = messages.slice();
+    let { res: anthropicRes, json: data } = await callAnthropic(requestPayload);
     const toolTrace = [];
-    for(let step=0; step<8 && data.stop_reason === 'tool_use'; step++){
-      const toolBlocks = (data.content||[]).filter(b=>b.type==='tool_use');
-      if(!toolBlocks.length) throw new Error('tool_use_stop_without_tool_block');
+    const actions = [];
+    let truncatedToolCall = false;
+    let incomplete = false;
+    for (let step = 0; anthropicRes.ok; step++) {
+      const toolBlocks = (data.content || []).filter(b => b.type === 'tool_use');
+      if (data.stop_reason === 'max_tokens' && toolBlocks.length) { truncatedToolCall = true; break; }
+      if (data.stop_reason !== 'tool_use' || !toolBlocks.length) break;
+      if (step >= 6) { incomplete = true; break; }
       const results = [];
-      for(const call of toolBlocks){
-        try { const result=await executeCoachTool(call.name, call.input||{}, accessToken, user.uid); toolTrace.push({step,name:call.name,status:'ok'}); results.push({type:'tool_result',tool_use_id:call.id,content:JSON.stringify(result)}); }
-        catch(e){ toolTrace.push({step,name:call.name,status:'error'}); results.push({type:'tool_result',tool_use_id:call.id,is_error:true,content:JSON.stringify({error:e.message||'tool_failed'})}); }
+      for (const call of toolBlocks) {
+        try {
+          const out = await executeCoachTool(call.name, call.input || {}, accessToken, user.uid);
+          toolTrace.push({ step, name: call.name, status: out.status });
+          actions.push({ name: call.name, write: out.write, status: out.status, verified: out.verified === true, digest: out.digest || null });
+          results.push({ type: 'tool_result', tool_use_id: call.id, content: JSON.stringify(out.result) });
+        } catch (e) {
+          const error = String((e && e.message) || 'tool_failed').slice(0, 200);
+          toolTrace.push({ step, name: call.name, status: 'error' });
+          actions.push({ name: call.name, write: AppCore.isWriteAction(call.name), status: 'error', verified: false, error });
+          results.push({ type: 'tool_result', tool_use_id: call.id, is_error: true, content: JSON.stringify({ ok: false, saved: false, error }) });
+        }
       }
-      requestPayload.messages = messages.concat([{role:'assistant',content:data.content},{role:'user',content:results}]);
-      anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {method:'POST',headers:{'Content-Type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01','x-client-trace-id':traceId},body:JSON.stringify(requestPayload)});
-      data = await anthropicRes.json();
+      // Keep the complete tool exchange: every earlier assistant tool_use and
+      // its tool_result stay in the conversation for the next step.
+      conversation = conversation.concat([{ role: 'assistant', content: data.content }, { role: 'user', content: results }]);
+      ({ res: anthropicRes, json: data } = await callAnthropic(Object.assign({}, requestPayload, { messages: conversation })));
     }
-    console.log('ai_request_result', JSON.stringify({ traceId, phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, blocks:(data.content||[]).map(b=>b.type), toolTrace, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
+    const verifiedWrites = actions.filter(a => a.write && a.status === 'ok' && a.verified);
+    const failedWrites = actions.filter(a => a.write && a.status === 'error');
+    let unverifiedClaim = false;
+    if (anthropicRes.ok) {
+      const finalText = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+      if (truncatedToolCall) {
+        data = Object.assign({}, data, { content: [{ type: 'text', text: truncatedText(lang) }] });
+      } else if (!verifiedWrites.length && !failedWrites.length && toolsEnabled && SUCCESS_CLAIM_RE.test(finalText)) {
+        unverifiedClaim = true;
+        data = Object.assign({}, data, { content: [{ type: 'text', text: noSavedChangeText(lang) }] });
+      }
+    }
+    console.log('ai_request_result', JSON.stringify({ traceId, phase: body.phase || 'chat', model: AI_MODEL, max_tokens: requestedMaxTokens, http_status: anthropicRes.status, stop_reason: data.stop_reason || null, blocks: (data.content || []).map(b => b.type), toolTrace, truncatedToolCall, incomplete, unverifiedClaim, input_tokens: data.usage?.input_tokens || null, output_tokens: data.usage?.output_tokens || null, error: data.error?.type || null }));
     if (!anthropicRes.ok) {
-      return new Response(JSON.stringify({ error:'anthropic_error', message:data.error && data.error.message ? data.error.message : 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', provider:data.error || data }), { status: anthropicRes.status, headers: { 'Content-Type': 'application/json', ...cors } });
+      return new Response(JSON.stringify({ error: 'anthropic_error', message: data.error && data.error.message ? data.error.message : 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', provider: data.error || data, actions, programChanged: verifiedWrites.length > 0, workerVersion: WORKER_VERSION }), { status: anthropicRes.status, headers: { 'Content-Type': 'application/json', ...cors } });
     }
-    // Real token usage, so the per-message cost assumption can be checked in
-    // the Worker logs (wrangler tail / Cloudflare dashboard).
     if (data.usage) console.log('ai_usage', JSON.stringify({ phase: body.phase || 'chat', tier, in: data.usage.input_tokens, out: data.usage.output_tokens }));
-    return new Response(JSON.stringify({ ...data, traceId, toolTrace, tier, limit: quota.limit, remaining: quota.remaining, viaCredit: !!quota.viaCredit, creditsRemaining: quota.creditsRemaining }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json', ...cors },
-    });
+    return new Response(JSON.stringify({
+      ...data, traceId, toolTrace, actions,
+      programChanged: verifiedWrites.length > 0,
+      profileDigest: verifiedWrites.length ? verifiedWrites[verifiedWrites.length - 1].digest : null,
+      truncatedToolCall, incomplete, unverifiedClaim,
+      workerVersion: WORKER_VERSION, workoutSchemaVersion: AppCore.WORKOUT_SCHEMA_VERSION,
+      tier, limit: quota.limit, remaining: quota.remaining, viaCredit: !!quota.viaCredit, creditsRemaining: quota.creditsRemaining,
+    }), { status: 200, headers: { 'Content-Type': 'application/json', ...cors } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: 'proxy_error', message:'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.' }), { status: 500, headers: cors });
+    const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    console.log('ai_proxy_error', JSON.stringify({ traceId, error: String(e && e.message || e).slice(0, 200), timedOut }));
+    return new Response(JSON.stringify({ error: timedOut ? 'provider_timeout' : 'proxy_error', message: 'Ο AI Coach δεν μπόρεσε να απαντήσει. Το μήνυμα δεν χάθηκε· δοκίμασε ξανά.', workerVersion: WORKER_VERSION }), { status: timedOut ? 504 : 500, headers: { 'Content-Type': 'application/json', ...cors } });
   }
 }
 
@@ -764,7 +819,7 @@ async function grantCreditPack(accessToken, uid, amount) {
 // session id exactly once via a create-only Firestore write (fails if the
 // doc already exists), so a redelivery is a no-op.
 async function tryClaimCheckoutSession(accessToken, sessionId) {
-  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/processedCheckoutSessions/${encodeURIComponent(sessionId)}?currentDocument.exists=false`;
+  const url = `${firestoreBase()}/databases/(default)/documents/processedCheckoutSessions/${encodeURIComponent(sessionId)}?currentDocument.exists=false`;
   const res = await fetch(url, {
     method: 'PATCH',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
@@ -1057,7 +1112,7 @@ async function handleAdminDeleteUser(body, cors, env) {
 }
 
 async function deleteAccessRecord(accessToken, uid) {
-  const res = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/access/${encodeURIComponent(uid)}`, {
+  const res = await fetch(`${firestoreBase()}/databases/(default)/documents/access/${encodeURIComponent(uid)}`, {
     method: 'DELETE', headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok && res.status !== 404) throw new Error('access_delete_failed');
@@ -1132,6 +1187,7 @@ async function handleAdminSetPlan(body, cors, env) {
 
 export default {
   async fetch(request, env) {
+    configureEndpoints(env);
     const url = new URL(request.url);
 
     // Stripe calls this directly (server-to-server) — no Origin header to
@@ -1149,7 +1205,7 @@ export default {
     // Capacitor from https://localhost. The CORS header must echo the caller's
     // origin (a single fixed value can't cover several), so only origins on
     // this list ever get echoed back.
-    const ALLOWED_ORIGINS = ['https://s0k0s.github.io', 'capacitor://localhost', 'https://localhost'];
+    const ALLOWED_ORIGINS = ['https://s0k0s.github.io', 'capacitor://localhost', 'https://localhost'].concat(ENDPOINTS.testOrigin ? [ENDPOINTS.testOrigin] : []);
     const origin = request.headers.get('Origin') || '';
     const cors = {
       'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : 'https://s0k0s.github.io',

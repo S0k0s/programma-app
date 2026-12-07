@@ -5,7 +5,20 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const backend = fs.readFileSync(path.join(root, 'anthropic-proxy.js'), 'utf8');
+const backendSource = fs.readFileSync(path.join(root, 'anthropic-proxy.js'), 'utf8');
+// The Worker is an ES module (wrangler bundles its imports). For vm-based
+// tests the three imports become injected globals and the default export a const.
+const backend = backendSource
+  .replace(/^import AppCore from '\.\/lib\/app-core\.js';$/m, 'const AppCore = __AppCore;')
+  .replace(/^import EXERCISE_LIBRARY from .*$/m, 'const EXERCISE_LIBRARY = __EXERCISE_LIBRARY;')
+  .replace(/^import BODY_TEMPLATE from .*$/m, 'const BODY_TEMPLATE = __BODY_TEMPLATE;')
+  .replace('export default {', 'const worker = {');
+assert.ok(!/^import /m.test(backend), 'unexpected Worker import');
+const workerGlobals = {
+  __AppCore: require('../lib/app-core.js'),
+  __EXERCISE_LIBRARY: require('../lib/exercise-library.json'),
+  __BODY_TEMPLATE: require('../program_templates/body-recomposition-v1.json')
+};
 function frontendFunction(name) {
   const asyncStart = app.indexOf('async function ' + name + '(');
   const start = asyncStart >= 0 ? asyncStart : app.indexOf('function ' + name + '(');
@@ -19,8 +32,8 @@ function front(names, globals = {}) {
 }
 function worker(fetch) {
   const context = vm.createContext({ console, Response, Request, URL, URLSearchParams,
-    TextEncoder, Uint8Array, atob, btoa, fetch });
-  vm.runInContext(backend.replace('export default {', 'const worker = {'), context);
+    TextEncoder, Uint8Array, atob, btoa, fetch, crypto, AbortSignal, ...workerGlobals });
+  vm.runInContext(backend, context);
   vm.runInContext('getServiceAccountAccessToken = async () => "service-token";', context);
   return context;
 }
@@ -82,7 +95,7 @@ test('all app and Worker scripts compile', () => {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);
   }
-  new vm.Script(backend.replace('export default {', 'const worker = {'));
+  new vm.Script(backend);
 });
 
 test('revoked and missing accounts cannot consume quota or call Anthropic', async () => {
@@ -520,18 +533,19 @@ test('Apple and Google stay hidden until SOCIAL_AUTH_ENABLED is turned on', () =
 test('every fixed exercise has exactly one existing image and AI exercises are matched by name', () => {
   const block = (start, end = '\n};') => { const i = app.indexOf(start); assert.ok(i >= 0, start); return app.slice(i, app.indexOf(end, i) + end.length); };
   const context = vm.createContext({});
-  vm.runInContext([
-    block('const EX = {'), block('const PILOT_EXERCISE_MEDIA = {'), block('const EXTRA_EXERCISE_MEDIA = {'),
-    block('const EXERCISE_MEDIA_NAME_RULES = [', '\n];'),
-    frontendFunction('normalizeExerciseName'), frontendFunction('exerciseMediaFor'),
-    'this.out = { EX, PILOT_EXERCISE_MEDIA, EXTRA_EXERCISE_MEDIA, exerciseMediaFor };'
-  ].join('\n'), context);
-  const { EX, PILOT_EXERCISE_MEDIA: media, EXTRA_EXERCISE_MEDIA: extra, exerciseMediaFor } = context.out;
+  vm.runInContext(block('const EX = {') + '\nthis.EX = EX;', context);
+  const EX = context.EX;
+  const M = require('../lib/exercise-media.js');
+  const { PILOT_EXERCISE_MEDIA: media, EXTRA_EXERCISE_MEDIA: extra } = M;
+  const exerciseMediaFor = ex => M.exerciseMediaFor(ex, EX);
+  assert.match(app, /<script src="lib\/exercise-media\.js"><\/script>/);
+  assert.match(app, /function exerciseMediaFor\(ex\)\{ return ExerciseMedia\.exerciseMediaFor\(ex, EX\); \}/);
   const ids = Object.keys(EX);
   assert.equal(ids.length, 48);
   assert.deepEqual(Object.keys(media).sort(), ids.slice().sort());
   for (const entry of [...Object.values(media), ...Object.values(extra)]) {
     assert.ok(fs.existsSync(path.join(root, entry.src)), 'missing image file: ' + entry.src);
+    assert.ok(/^assets\//.test(entry.src), 'image must be local: ' + entry.src);
     assert.ok(entry.start && entry.end, 'start/end text required: ' + entry.src);
   }
   for (const id of ids) assert.equal(exerciseMediaFor({ id, name: EX[id].name }), media[id], id);
@@ -543,7 +557,31 @@ test('every fixed exercise has exactly one existing image and AI exercises are m
   assert.equal(src('Chin-ups'), extra.pull_up.src);
   assert.ok(src('Hammer curl με αλτήρες').includes('ex_hammer_curl.png'));
   assert.ok(src('Incline dumbbell press').includes('ex_incline_dumbbell_press.png'));
-  for (const name of ['Goblet squat', 'Nordic curl', 'Military press'])
-    assert.equal(src(name), null, name + ' must keep the SVG fallback');
+  for (const name of ['Goblet squat', 'Nordic curl', 'Military press', 'Moderate cardio', 'Cable fly', 'Hanging knee raise'])
+    assert.equal(src(name), null, name + ' must keep the SVG fallback (no substitute image)');
   assert.ok(exerciseMediaFor({ id: 'ua1', name: 'Incline dumbbell press' }).src.includes('ex_incline_dumbbell_press.png'));
+});
+
+test('every canonical library exercise has a dedicated local image or an explicit no-image entry', () => {
+  const crypto = require('node:crypto');
+  const M = require('../lib/exercise-media.js');
+  const library = require('../lib/exercise-library.json').exercises;
+  const explicitNone = ['ex_cable_fly', 'ex_hanging_knee_raise', 'ex_moderate_cardio'];
+  const bySrc = new Map();
+  for (const ex of library) {
+    assert.ok(Object.prototype.hasOwnProperty.call(M.CANONICAL_EXERCISE_MEDIA, ex.id), 'unmapped library exercise: ' + ex.id);
+    const media = M.exerciseMediaFor({ id: ex.id, name: ex.name.en });
+    if (explicitNone.includes(ex.id)) { assert.equal(media, null, ex.id); continue; }
+    assert.ok(media && fs.existsSync(path.join(root, media.src)), 'missing image for ' + ex.id);
+    assert.ok(!bySrc.has(media.src), media.src + ' shared by ' + ex.id + ' and ' + bySrc.get(media.src));
+    bySrc.set(media.src, ex.id);
+  }
+  // No two different generated images may be byte-identical copies.
+  const dir = path.join(root, 'assets/exercises/generated');
+  const hashes = new Map();
+  for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.png'))) {
+    const h = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, file))).digest('hex');
+    assert.ok(!hashes.has(h), file + ' duplicates ' + hashes.get(h));
+    hashes.set(h, file);
+  }
 });

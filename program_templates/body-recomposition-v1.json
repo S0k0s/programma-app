@@ -6,6 +6,10 @@
     {
       "workoutId": "workout01",
       "workoutName": "Chest & Back",
+      "labels": {
+        "en": "Chest & Back",
+        "el": "Στήθος & Πλάτη"
+      },
       "workoutOrder": 1,
       "isOptional": false,
       "exercises": [
@@ -56,6 +60,10 @@
     {
       "workoutId": "workout02",
       "workoutName": "Legs & Abs",
+      "labels": {
+        "en": "Legs & Abs",
+        "el": "Πόδια & Κοιλιακοί"
+      },
       "workoutOrder": 2,
       "isOptional": false,
       "exercises": [
@@ -120,6 +128,10 @@
     {
       "workoutId": "workout03",
       "workoutName": "Biceps, Triceps & Shoulders",
+      "labels": {
+        "en": "Biceps, Triceps & Shoulders",
+        "el": "Δικέφαλοι, Τρικέφαλοι & Ώμοι"
+      },
       "workoutOrder": 3,
       "isOptional": false,
       "exercises": [
@@ -191,6 +203,10 @@
     {
       "workoutId": "workout04",
       "workoutName": "Upper Body, Abs & Conditioning",
+      "labels": {
+        "en": "Upper Body, Abs & Conditioning",
+        "el": "Άνω σώμα, Κοιλιακοί & Αντοχή"
+      },
       "workoutOrder": 4,
       "isOptional": true,
       "exercises": [
