@@ -1,7 +1,7 @@
 # AI Coach & Workout Upgrade Status
 
-Updated: 2026-12-07
-Worker: `2026-12-07.1` (Cloudflare version `082b192e-8151-42ea-a90e-4fc18663c4de`), workout schema v4, model `claude-haiku-4-5-20251001` (unchanged).
+Updated: 2026-12-07 (second pass)
+Worker: `2026-12-07.1` (Cloudflare version `03460358-6621-4f67-8564-dfff7269ecd3`, deployed with `--keep-vars`), workout schema v4, model `claude-haiku-4-5-20251001` (unchanged).
 
 ## Single source of truth
 
@@ -22,9 +22,9 @@ The four names introduced globally in `e253fe1` (Chest & Triceps, Legs — Stren
 
 | Suite | Result |
 |---|---|
-| `npm run test:unit` (template validation, regression incl. real Worker code, program engine) | 59/59 pass |
+| `npm run test:unit` (template validation, regression incl. real Worker code, program engine, split titles) | 61/61 pass |
 | `tests/e2e/acceptance.cjs` (emulators, Playwright) | 11/11 pass |
-| `tests/e2e/ai-coach-acceptance.cjs` (emulators + real Worker module + scripted Anthropic stub) | 15/15 pass |
+| `tests/e2e/ai-coach-acceptance.cjs` (emulators + real Worker module + scripted Anthropic stub, every native tool) | 17/17 pass |
 
 The AI E2E covers the following, and every check compares Firestore with the rendered UI:
 - legacy migration to v4 with history, PRs and logs preserved;
@@ -44,5 +44,10 @@ Run everything with Java 21+ on PATH: `npm run verify:upgrade`.
 ## Not run / blockers
 
 - **Live Anthropic:** no request was made (cost). The tool loop is exercised against a scripted stub with the real Worker code.
-- **Missing images:** `ex_cable_fly`, `ex_hanging_knee_raise` and `ex_moderate_cardio` have no dedicated image. They show the SVG icon instead of a substitute.
-- **iOS / Android:** the web bundle is local (`webDir: www`), so a new native build is required for store users. iOS is 1.1.2 (12). The Android SDK is not installed. No store submission was made.
+- **Missing images:** `ex_cable_fly`, `ex_hanging_knee_raise` and `ex_moderate_cardio` still have no dedicated image and show the SVG icon (never a substitute). This environment has no image generator. The exact prompts and integration steps are in `exercise_image_project/missing-images-brief.md`.
+- **iOS:** archive `~/Library/Developer/Xcode/Archives/2026-12-07/AICoach-1.1.2-12.xcarchive` was built. It contains web commit `7d6c81a` and all assets. App Store Connect rejected the upload because build 12 is already uploaded. A new upload needs build 13 or higher.
+- **Android:**
+  - The TWA loads the live site, so web changes already reach Android users without a new build.
+  - The SDK exists at `/opt/homebrew/share/android-commandlinetools`.
+  - No release was built or uploaded. A second upload keystore and an upload certificate were created on 2026-12-03 next to the original `android.keystore`, which suggests an upload-key reset is pending in Play Console. The owner must confirm which key Play accepts.
+- **No store submission** for review was made.
