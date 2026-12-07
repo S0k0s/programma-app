@@ -185,3 +185,32 @@ test('every Worker tool has an engine implementation', () => {
     catch (err) { assert.ok(!/unsupported_tool/.test(err.message), name + ' unsupported'); }
   }
 });
+
+test('derived titles cover the common splits in English and Greek', () => {
+  const ex = (cat, name) => ({ id: name, cat, name, sets: 3 });
+  const cases = [
+    ['Push', 'Ωθήσεις', [ex('chest', 'Bench press'), ex('chest', 'Incline press'), ex('shoulders', 'Overhead press'), ex('shoulders', 'Lateral raise'), ex('arms', 'Triceps pushdown'), ex('arms', 'Skull crusher')]],
+    ['Pull', 'Έλξεις', [ex('back', 'Row'), ex('back', 'Lat pulldown'), ex('back', 'Pull up'), ex('arms', 'Biceps curl'), ex('arms', 'Hammer curl')]],
+    ['Legs', 'Πόδια', [ex('legs', 'Squat'), ex('legs', 'Leg press'), ex('legs', 'Romanian deadlift'), ex('legs', 'Calf raise')]],
+    ['Full Body', 'Ολόσωμη', [ex('legs', 'Squat'), ex('chest', 'Bench press'), ex('back', 'Row'), ex('shoulders', 'Overhead press')]],
+    ['Chest & Triceps', 'Στήθος & Τρικέφαλοι', [ex('chest', 'Bench press'), ex('chest', 'Fly'), ex('chest', 'Incline press'), ex('arms', 'Triceps pushdown'), ex('arms', 'Skull crusher')]],
+    ['Back & Shoulders', 'Πλάτη & Ώμοι', [ex('back', 'Row'), ex('back', 'Lat pulldown'), ex('back', 'Pull up'), ex('shoulders', 'Overhead press'), ex('shoulders', 'Lateral raise')]],
+    ['Chest & Back', 'Στήθος & Πλάτη', [ex('chest', 'Bench press'), ex('chest', 'Fly'), ex('back', 'Row'), ex('back', 'Pulldown')]],
+    ['Legs & Abs', 'Πόδια & Κοιλιακοί', [ex('legs', 'Squat'), ex('legs', 'Lunge'), ex('legs', 'Leg curl'), ex('core', 'Plank'), ex('core', 'Crunch')]]
+  ];
+  for (const [en, el, exercises] of cases) assert.deepEqual(AppCore.deriveWorkoutLabels({ exercises }), { en, el });
+});
+
+test('legacy Upper A / Lower A names are never shown when a muscle title exists', () => {
+  const seq = ['Upper A', 'Lower A', 'Upper B', 'Lower B'].map((workoutName, i) => ({
+    workoutId: ['upperA', 'lowerA', 'upperB', 'lowerB'][i], workoutName, workoutOrder: i + 1,
+    exercises: i % 2 ? [{ id: 'l' + i, cat: 'legs', name: 'Squat', sets: 4 }] : [{ id: 'u' + i, cat: 'chest', name: 'Bench', sets: 3 }, { id: 'b' + i, cat: 'back', name: 'Row', sets: 3 }]
+  }));
+  const map = AppCore.workoutLabelMap(seq);
+  for (const id of Object.keys(map)) {
+    assert.equal(map[id].source, 'auto');
+    assert.ok(!/^(Upper|Lower) [AB]$/.test(map[id].en), map[id].en);
+  }
+  assert.equal(map.upperA.en, 'Chest & Back A');
+  assert.equal(map.upperA.el, 'Στήθος & Πλάτη Α');
+});

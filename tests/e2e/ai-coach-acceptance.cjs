@@ -85,6 +85,33 @@ function anthropicReply(body) {
     }
     case 'nutrition':
       return step === 0 ? toolUse('updateNutritionTargets', { kcal: 2300, protein: 175, carbs: 240, fat: 70 }, 0) : text('Οι στόχοι διατροφής άλλαξαν.');
+    case 'tools': {
+      // Every remaining native tool in one assistant turn, executed in order by the Worker.
+      if (step > 0) return text('Όλες οι αλλαγές ολοκληρώθηκαν.');
+      const calls = [
+        ['createWorkout', { labels: { en: 'Mobility', el: 'Κινητικότητα' }, isOptional: true, exercises: [{ exerciseId: 'ex_plank', sets: 3, reps: '30 s', rest: 45 }] }],
+        ['addExercise', { workoutId: 'workout05', exercise: { exerciseId: 'ex_cable_crunch', sets: 3, reps: '12', rest: 60 } }],
+        ['updateExerciseParameters', { workoutId: 'workout05', exerciseId: 'ex_plank', sets: 4, rest: 60 }],
+        ['removeExercise', { workoutId: 'workout05', exerciseId: 'ex_cable_crunch' }],
+        ['updateWorkout', { workoutId: 'workout05', isOptional: true, exercises: [{ exerciseId: 'ex_plank', sets: 4, reps: '30 s', rest: 60 }, { exerciseId: 'ex_reverse_crunch', sets: 3, reps: '12', rest: 60 }] }],
+        ['createWorkout', { labels: { en: 'Temporary', el: 'Προσωρινή' }, exercises: [{ exerciseId: 'ex_plank', sets: 2, reps: '20 s', rest: 30 }] }],
+        ['deleteWorkout', { workoutId: 'workout06' }],
+        ['setWorkoutOptional', { workoutId: 'workout04', isOptional: false }],
+        ['reorderWorkouts', { workoutIds: ['workout02', 'workout01', 'workout03', 'workout04', 'workout05'] }],
+        ['getNextWorkout', {}],
+        ['getNutritionTargets', {}],
+        ['setNutritionMode', { mode: 'manual' }],
+        ['updateDietaryPreferences', { dietaryNotes: 'No shellfish', foodBudget: 300 }],
+        ['replaceMealPlan', { meals: { breakfast: ['Oats 60 g with milk', 'Greek yogurt 200 g with honey', 'Eggs x3 with bread'] } }],
+        ['getActiveWorkoutProgram', {}]
+      ];
+      return msg([{ type: 'text', text: 'Working on it.' }, ...calls.map(([name, input], i) => ({ type: 'tool_use', id: `toolu_all_${i}`, name, input }))], 'tool_use');
+    }
+    case 'replaceprogram':
+      return step === 0 ? toolUse('replaceWorkoutProgram', { workouts: [
+        { workoutId: 'workout01', exercises: [{ exerciseId: 'ex_barbell_bench_press', sets: 3, reps: '8', rest: 120 }, { exerciseId: 'ex_seated_cable_row', sets: 3, reps: '10', rest: 90 }] },
+        { workoutId: 'workout02', labels: { en: 'Legs Day', el: 'Ημέρα ποδιών' }, exercises: [{ exerciseId: 'ex_leg_press', sets: 4, reps: '10', rest: 120 }] }
+      ] }, 0) : text('Το νέο πρόγραμμα αποθηκεύτηκε.');
     case 'fake':
       return text('Done! I updated your program and saved the new workout titles.');
     case 'truncated':
@@ -337,6 +364,44 @@ async function main() {
     assert.equal(profile.nutritionMode, 'manual');
     await assertUiMatchesStore(page, profile, 'en');
     record('nutrition_targets_via_ai_ui_updated_without_relogin', 'PASS');
+
+    // 13b: every remaining native tool through the real Worker, read back and rendered.
+    const toolsReply = await ask(page, 'Add a mobility day and tidy my plan #scenario=tools');
+    profile = await readProfile(db, users.a.uid);
+    let seqNow = ordered(profile);
+    assert.deepEqual(seqNow.map(w => w.workoutId), ['workout02', 'workout01', 'workout03', 'workout04', 'workout05']);
+    const w5 = seqNow.find(w => w.workoutId === 'workout05');
+    assert.equal(w5.isOptional, true);
+    assert.deepEqual(w5.exercises.map(e => [e.id, e.sets, e.rest]), [['ex_plank', 4, 60], ['ex_reverse_crunch', 3, 60]]);
+    assert.equal(seqNow.find(w => w.workoutId === 'workout04').isOptional, false);
+    assert.deepEqual(AppCore.workoutLabelMap(seqNow).workout05, { en: 'Mobility', el: 'Κινητικότητα', source: 'user' });
+    assert.equal(profile.dietaryNotes, 'No shellfish');
+    assert.equal(profile.foodBudget, 300);
+    assert.equal(profile.customMeals.breakfast.length, 3);
+    assert.deepEqual(profile.targets, { kcal: 2300, protein: 175, carbs: 240, fat: 70 }, 'setNutritionMode manual keeps targets');
+    const toolStep = stub.requests.at(-1).messages.at(-1).content;
+    assert.equal(toolStep.length, 15, 'all 15 tool results returned to the model');
+    assert.ok(!seqNow.some(w => w.workoutId === 'workout06'), 'deleteWorkout removed the temporary workout');
+    assert.ok(toolStep.every(r => !r.is_error), 'no tool failed: ' + JSON.stringify(toolStep.filter(r => r.is_error)));
+    assert.ok(toolsReply.some(m => m.cls.includes('success')), JSON.stringify(toolsReply));
+    await assertUiMatchesStore(page, profile, 'en');
+    // getNextWorkout/getActiveWorkoutProgram returned the stored program, not a cached one.
+    const activeResult = JSON.parse(toolStep[14].content);
+    assert.deepEqual(activeResult.workouts.map(w => w.workoutId), seqNow.map(w => w.workoutId));
+    record('all_native_workout_and_nutrition_tools_persist_and_render', 'PASS', '15 tool calls in one turn');
+
+    // replaceWorkoutProgram, then re-apply the template (writes again because it changed).
+    await ask(page, 'Replace my program #scenario=replaceprogram');
+    profile = await readProfile(db, users.a.uid);
+    assert.deepEqual(ordered(profile).map(w => [w.workoutId, w.exercises.length]), [['workout01', 2], ['workout02', 1]]);
+    assert.equal(AppCore.workoutLabelMap(ordered(profile)).workout02.en, 'Legs Day');
+    await assertUiMatchesStore(page, profile, 'en');
+    await ask(page, 'Apply the Body Recomposition program again #scenario=apply');
+    profile = await readProfile(db, users.a.uid);
+    assert.deepEqual(ordered(profile).map(w => w.exercises.length), [6, 8, 9, 7]);
+    await assertUiMatchesStore(page, profile, 'en');
+    await ask(page, 'Rename my first two workouts #scenario=rename');
+    record('replace_program_and_template_reapply', 'PASS');
 
     // 14: text-only "success" is replaced, nothing written, no success bubble.
     let stable = await readDoc(db, users.a.uid, 'profile');
