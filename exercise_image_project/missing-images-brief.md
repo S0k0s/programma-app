@@ -1,6 +1,15 @@
 # Missing exercise images: generation brief
 
-Three library exercises have no dedicated image. They show the SVG icon (no substitute image) until these PNGs exist.
+**Status (2026-12-07):** resolved by substitution. The three exercises are retired in `lib/exercise-library.json` and replaced everywhere:
+- Cable Fly → Machine Chest Press
+- Hanging Knee Raise → Hanging Leg Raise (new image `ex_hanging_leg_raise.png`)
+- Moderate Cardio → Mountain Climbers (new image `ex_mountain_climber.png`)
+
+The new images are crops of existing renders. No user sees an exercise without an image. The brief below is kept in case dedicated renders of the original three are made later; un-retire an exercise only after its image exists.
+
+## Original brief
+
+Three library exercises had no dedicated image.
 
 | Library ID | File to create | Primary (red) | Secondary (orange) |
 |---|---|---|---|

@@ -102,7 +102,7 @@ test('exercise actions edit only the targeted workout and keep dose on replace',
   const w1 = p.workoutSequence[0];
   const target = w1.exercises[0];
   const present = new Set(w1.exercises.map(e => e.id));
-  const swapIn = library.exercises.find(e => !present.has(e.id) && e.tracking !== 'cardio').id;
+  const swapIn = library.exercises.find(e => !e.retired && !present.has(e.id) && e.tracking !== 'cardio').id;
   const replaced = AppCore.applyCoachAction(p, 'replaceExercise', { workoutId: 'workout01', exerciseId: target.id, exercise: { exerciseId: swapIn } }, ctx);
   const nw1 = replaced.profile.workoutSequence[0];
   assert.equal(nw1.exercises[0].id, swapIn);
@@ -229,4 +229,51 @@ test('titles never mix languages: a Greek stored title is not shown in English m
   const renamed = AppCore.renameWorkoutLabels(base, [{ workoutId: 'w1', labels: { en: 'Στήθος', el: 'Στήθος' } }]).profile;
   assert.equal(AppCore.workoutLabelMap(renamed.workoutSequence).w1.en, 'Chest & Back');
   assert.throws(() => AppCore.renameWorkoutLabels(base, [{ workoutId: 'w1', labels: { en: 'Στήθος', el: 'Chest' } }]), /label_missing/);
+});
+
+test('every exercise a user can see has a dedicated image (catalog configured like the app)', () => {
+  const Media = require('../lib/exercise-media.js');
+  const hasMedia = ex => !!Media.exerciseMediaFor(ex, null);
+  const offered = AppCore.offeredExercises(library);
+  const pools = {
+    gym: offered.map(rec => ({ id: rec.id, name: rec.name, cat: AppCore.exerciseCategoryFromRecord(rec), tracking: rec.tracking, sets: 3, reps: '10-12', rest: 60 })).filter(hasMedia),
+    home: [{ id: 'hua1', name: { en: 'Push-ups', el: 'Κάμψεις' }, cat: 'chest', sets: 3, reps: '12', rest: 60 }, { id: 'hla6', name: { en: 'Plank + mountain climbers', el: 'Plank + mountain climbers' }, cat: 'core', sets: 3, reps: 'set', rest: 60 }]
+  };
+  AppCore.configureExerciseCatalog({ library, hasMedia, pools });
+  try {
+    assert.ok(offered.every(rec => !rec.retired && hasMedia({ id: rec.id, name: rec.name })), 'every offered library exercise has an image');
+    assert.ok(!offered.some(rec => ['ex_cable_fly', 'ex_hanging_knee_raise', 'ex_moderate_cardio'].includes(rec.id)));
+    // Template: 6/8/9/7, every entry with an image.
+    const p = AppCore.applyCoachAction({}, 'applyProgramTemplate', { templateId: template.templateId }, ctx).profile;
+    assert.deepEqual(p.workoutSequence.map(w => w.exercises.length), [6, 8, 9, 7]);
+    assert.ok(p.workoutSequence.every(w => w.exercises.every(hasMedia)));
+    // Stored retired / image-less exercises are swapped; other IDs and history stay.
+    const stored = AppCore.migrateWorkoutSequence({ trainingLocation: 'gym', completionHistory: [{ workoutId: 'w1' }], workoutSequence: [
+      { workoutId: 'w1', workoutOrder: 1, exercises: [
+        { id: 'ex_barbell_bench_press', name: { en: 'Barbell Bench Press', el: 'x' }, cat: 'chest', sets: 4, reps: '6-8', rest: 120 },
+        { id: 'ex_cable_fly', name: { en: 'Cable Fly', el: 'x' }, cat: 'chest', sets: 3, reps: '12-15', rest: 75 },
+        { id: 'custom_goblet_squat', name: 'Goblet squat', cat: 'legs', sets: 3, reps: '10', rest: 90 },
+        { id: 'ex_moderate_cardio', name: { en: 'Moderate Cardio', el: 'x' }, cat: 'cardio', tracking: 'cardio', sets: 1, reps: '20 min', rest: 0, durationSec: 1200 }
+      ] }
+    ] }, []);
+    const ex = stored.workoutSequence[0].exercises;
+    assert.deepEqual(ex.map(e => e.id), ['ex_barbell_bench_press', 'ex_machine_chest_press', 'ex_leg_press', 'ex_mountain_climber']);
+    assert.deepEqual([ex[1].sets, ex[1].reps, ex[1].rest], [3, '12-15', 75], 'dose kept for a like-for-like swap');
+    assert.deepEqual([ex[3].sets, ex[3].reps, ex[3].rest, ex[3].durationSec], [3, '40 s', 45, undefined], 'timed cardio gets the substitute dose');
+    assert.ok(ex.every(hasMedia));
+    assert.deepEqual(stored.completionHistory, [{ workoutId: 'w1' }]);
+    assert.deepEqual(AppCore.migrateWorkoutSequence(stored, []).workoutSequence, stored.workoutSequence, 'idempotent');
+    // Home users get home substitutes.
+    const home = AppCore.migrateWorkoutSequence({ trainingLocation: 'home', workoutSequence: [{ workoutId: 'h1', workoutOrder: 1, exercises: [{ id: 'custom_squeeze', name: 'Isometric chest squeeze', cat: 'chest', sets: 3, reps: '10', rest: 60 }] }] }, []);
+    assert.equal(home.workoutSequence[0].exercises[0].id, 'hua1');
+    // New exercises from the AI or editor must have an image.
+    const prog = AppCore.applyCoachAction({}, 'applyProgramTemplate', { templateId: template.templateId }, ctx).profile;
+    assert.throws(() => AppCore.applyCoachAction(prog, 'addExercise', { workoutId: 'workout02', exercise: { name: 'Goblet squat' } }, ctx), /exercise_has_no_image:Goblet squat\. Use one of these exerciseIds: ex_/);
+    const viaRetired = AppCore.applyCoachAction(prog, 'addExercise', { workoutId: 'workout03', exercise: { exerciseId: 'ex_cable_fly' } }, ctx).profile;
+    assert.ok(viaRetired.workoutSequence[2].exercises.some(e => e.id === 'ex_machine_chest_press'), 'retired IDs resolve to their replacement');
+    const climber = AppCore.applyCoachAction(prog, 'addExercise', { workoutId: 'workout02', exercise: { exerciseId: 'ex_mountain_climber' } }, ctx).profile.workoutSequence[1].exercises.at(-1);
+    assert.deepEqual([climber.sets, climber.reps, climber.rest], [3, '40 s', 45]);
+  } finally {
+    AppCore.configureExerciseCatalog(null);
+  }
 });

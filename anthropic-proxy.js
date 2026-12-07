@@ -19,6 +19,7 @@
 //   IOS-PAYMENTS.md for how to get each one).
 
 import AppCore from './lib/app-core.js';
+import ExerciseMedia from './lib/exercise-media.js';
 import EXERCISE_LIBRARY from './lib/exercise-library.json' with { type: 'json' };
 import BODY_TEMPLATE from './program_templates/body-recomposition-v1.json' with { type: 'json' };
 const FIREBASE_PROJECT_ID = 'gym-app-f99d6';
@@ -70,7 +71,7 @@ const ONBOARDING_FREE_MESSAGE_LIMIT = 25;
 const MAX_MESSAGE_CHARS = 12000;
 const MAX_SYSTEM_CHARS = 30000;
 const MAX_MESSAGES = 30;
-const WORKER_VERSION = '2026-12-07.2';
+const WORKER_VERSION = '2026-12-07.3';
 const COACH_CAPABILITIES = {
   version: WORKER_VERSION,
   workerVersion: WORKER_VERSION,
@@ -81,7 +82,7 @@ const COACH_CAPABILITIES = {
 };
 const EXERCISE_INPUT = {
   type: 'object',
-  description: 'Exercise. Give exerciseId (ex_* canonical ID) or the English name; the app maps names to its library.',
+  description: 'Exercise. Give exerciseId (ex_* canonical ID from the library). Exercises without an image in the app are rejected.',
   properties: {
     exerciseId: { type: 'string' }, name: { type: 'string' },
     sets: { type: 'integer', minimum: 1, maximum: 10 }, reps: { type: 'string', maxLength: 20 },
@@ -122,6 +123,9 @@ const COACH_TOOLS = [
 for (const t of COACH_TOOLS) COACH_CAPABILITIES.actions[t.name] = true;
 COACH_CAPABILITIES.actions.readBackVerification = true;
 const PROGRAM_TEMPLATES = { 'body-recomposition-v1': BODY_TEMPLATE };
+// Every exercise written by a native tool must have a dedicated local image;
+// retired library exercises resolve to their replacement.
+AppCore.configureExerciseCatalog({ library: EXERCISE_LIBRARY, hasMedia: ex => !!ExerciseMedia.exerciseMediaFor(ex, null) });
 const PROGRAM_BACKUP_DOC = 'program-template-backup-v1';
 
 async function sha256Hex(text) {
@@ -539,7 +543,7 @@ Protein stays about 1.6-2.2 g/kg by goal. Prefer realistic Greek and Mediterrane
 
 const COACH_TOOL_POLICY = `
 APP ACTIONS (native tools):
-Every change to the user's workouts, workout titles, nutrition targets, dietary preferences or meal options must be made with a tool call in this turn. Never write JSON update blocks. Read the program with getActiveWorkoutProgram before changing workouts and use its workoutId/exerciseId values. For the Body Recomposition program call applyProgramTemplate with templateId only. Use renameWorkoutLabels for title-only changes and give both en and el titles.
+Every change to the user's workouts, workout titles, nutrition targets, dietary preferences or meal options must be made with a tool call in this turn. Never write JSON update blocks. Read the program with getActiveWorkoutProgram before changing workouts and use its workoutId/exerciseId values. For the Body Recomposition program call applyProgramTemplate with templateId only. Use renameWorkoutLabels for title-only changes and give both en and el titles. Use only library exercises (exerciseId) for new exercises; an exercise without an image is rejected with a list of valid exerciseIds to choose from.
 Say a change is saved only when the tool result has ok:true and verified:true, and name only what the result shows. If a tool returns an error, say plainly that nothing was saved and why. Never describe a change as done without such a tool result.
 A confirmation of a saved change, a rename or a data read needs no citations or study references: reply in 1-3 short, natural sentences in the user's language.
 `;

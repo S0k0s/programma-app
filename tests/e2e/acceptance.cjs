@@ -124,10 +124,10 @@ async function main() {
     currentCycle: 2,
     completionHistory: [{ workoutId: 'upperA', cycle: 1, completedAt: `${priorDate}T10:00:00.000Z` }],
     customDays: {
-      upperA: [{ id: 'ua1', name: { en: 'Synthetic press', el: 'Πιέσεις δοκιμής' }, cat: 'chest', sets: 3, reps: '8-10', rest: 90 }],
-      lowerA: [{ id: 'la1', name: { en: 'Synthetic squat', el: 'Καθίσματα δοκιμής' }, cat: 'legs', sets: 3, reps: '8-10', rest: 120 }],
-      upperB: [{ id: 'ub1', name: { en: 'Synthetic row', el: 'Κωπηλατική δοκιμής' }, cat: 'back', sets: 3, reps: '8-10', rest: 90 }],
-      lowerB: [{ id: 'lb1', name: { en: 'Synthetic hinge', el: 'Άρσεις δοκιμής' }, cat: 'legs', sets: 3, reps: '8-10', rest: 120 }]
+      upperA: [{ id: 'ua1', name: { en: 'Flat barbell bench press', el: 'Πάγκος με μπάρα (flat bench press)' }, cat: 'chest', sets: 3, reps: '8-10', rest: 90 }],
+      lowerA: [{ id: 'la1', name: { en: 'Barbell squat', el: 'Squat με μπάρα' }, cat: 'legs', sets: 3, reps: '8-10', rest: 120 }],
+      upperB: [{ id: 'ub1', name: { en: 'Pull-ups (assisted if needed)', el: 'Έλξεις στη μπάρα (pull-ups / assisted)' }, cat: 'back', sets: 3, reps: '8-10', rest: 90 }],
+      lowerB: [{ id: 'lb1', name: { en: 'Deadlift (conventional / sumo)', el: 'Deadlift (συμβατικό / sumo)' }, cat: 'legs', sets: 3, reps: '8-10', rest: 120 }]
     }
   };
 

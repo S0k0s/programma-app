@@ -28,8 +28,8 @@
           "rest": 120
         },
         {
-          "id": "gb3",
-          "name": "Cable Fly",
+          "id": "ex_machine_chest_press",
+          "name": "Machine Chest Press",
           "sets": 3,
           "reps": "12-15",
           "rest": 75
@@ -110,8 +110,8 @@
           "rest": 75
         },
         {
-          "id": "gc2",
-          "name": "Hanging Knee Raise",
+          "id": "ex_hanging_leg_raise",
+          "name": "Hanging Leg Raise",
           "sets": 3,
           "reps": "10-15",
           "rest": 75
@@ -253,12 +253,11 @@
           "rest": 60
         },
         {
-          "id": "cardio01",
-          "name": "Moderate Cardio",
-          "sets": 1,
-          "reps": "20-25 min",
-          "rest": 0,
-          "durationSec": 1500
+          "id": "ex_mountain_climber",
+          "name": "Mountain Climbers",
+          "sets": 3,
+          "reps": "40 s",
+          "rest": 45
         }
       ]
     }

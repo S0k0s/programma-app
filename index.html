@@ -1154,7 +1154,19 @@ const RUNTIME_PROGRAM_DATA_READY = Promise.all([
 ]).then(([library,template])=>{
   RUNTIME_EXERCISE_LIBRARY=library;
   RUNTIME_PROGRAM_TEMPLATE=template;
+  configureExerciseImages(library);
 }).catch(()=>{});
+// Every exercise a user sees must have a dedicated image. Stored exercises
+// without one (retired library entries, old custom names) are swapped during
+// migration for one of the same muscle group that has an image: library
+// exercises for gym users, the built-in home exercises for home users.
+function configureExerciseImages(library){
+  if(!library) return;
+  const dose=rec=>Object.assign({sets:3,reps:'10-12',rest:60},rec.defaultDose||{});
+  const gym=AppCore.offeredExercises(library).map(rec=>Object.assign({id:rec.id,name:{en:rec.name.en,el:rec.name.el},cat:AppCore.exerciseCategoryFromRecord(rec),tracking:rec.tracking},dose(rec)));
+  const home=Object.keys(EX).filter(id=>/^h[a-z]{2}\d$/.test(id)).map(id=>({id,name:EX[id].name,cat:EX[id].cat,sets:EX[id].sets,reps:EX[id].reps,rest:EX[id].rest}));
+  AppCore.configureExerciseCatalog({library,hasMedia:ex=>!!exerciseMediaFor(ex),pools:{gym:gym.filter(ex=>exerciseMediaFor(ex)),home:home.filter(ex=>exerciseMediaFor(ex))}});
+}
 // Apple and Google stay in the page. Turn this on only after both providers
 // are enabled in Firebase Auth and Sign in with Apple is on the App ID.
 const SOCIAL_AUTH_ENABLED = false;
@@ -2786,6 +2798,7 @@ function buildDefaultWorkoutSequence(profile){
 }
 
 async function migrateStoredWorkoutProgram(profile,rawProfile,epochAtStart){
+  await RUNTIME_PROGRAM_DATA_READY;
   const migrated=AppCore.migrateWorkoutSequence(profile,buildDefaultWorkoutSequence(profile));
   const serialized=JSON.stringify(migrated);
   currentProfileRaw=rawProfile;
@@ -3073,14 +3086,14 @@ function renderExercisePicker(){
   const picker=document.getElementById('sequenceExercisePicker');
   if(!picker) return;
   picker.innerHTML='';
-  const list=RUNTIME_EXERCISE_LIBRARY && RUNTIME_EXERCISE_LIBRARY.exercises || [];
+  const list=RUNTIME_EXERCISE_LIBRARY ? AppCore.offeredExercises(RUNTIME_EXERCISE_LIBRARY) : [];
   list.forEach(ex=>{
     const opt=document.createElement('option'); opt.value=ex.id; opt.textContent=L2(ex.name)||ex.id; picker.appendChild(opt);
   });
   if(!list.length){const opt=document.createElement('option');opt.value='';opt.textContent=sequenceText('Exercise library unavailable','Η βιβλιοθήκη ασκήσεων δεν είναι διαθέσιμη');picker.appendChild(opt);}
 }
 function editorExerciseOptions(selected,existing){
-  const list=RUNTIME_EXERCISE_LIBRARY && RUNTIME_EXERCISE_LIBRARY.exercises || [];
+  const list=RUNTIME_EXERCISE_LIBRARY ? AppCore.offeredExercises(RUNTIME_EXERCISE_LIBRARY) : [];
   let html=list.map(ex=>`<option value="${escapeHtml(ex.id)}"${ex.id===selected?' selected':''}>${escapeHtml(L2(ex.name)||ex.id)}</option>`).join('');
   if(selected && !list.some(ex=>ex.id===selected)) html=`<option value="${escapeHtml(selected)}" selected>${escapeHtml(L2(existing && existing.name)||selected)} · ${sequenceText('saved exercise','αποθηκευμένη άσκηση')}</option>`+html;
   return html;

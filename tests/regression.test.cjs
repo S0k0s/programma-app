@@ -10,12 +10,14 @@ const backendSource = fs.readFileSync(path.join(root, 'anthropic-proxy.js'), 'ut
 // tests the three imports become injected globals and the default export a const.
 const backend = backendSource
   .replace(/^import AppCore from '\.\/lib\/app-core\.js';$/m, 'const AppCore = __AppCore;')
+  .replace(/^import ExerciseMedia from .*$/m, 'const ExerciseMedia = __ExerciseMedia;')
   .replace(/^import EXERCISE_LIBRARY from .*$/m, 'const EXERCISE_LIBRARY = __EXERCISE_LIBRARY;')
   .replace(/^import BODY_TEMPLATE from .*$/m, 'const BODY_TEMPLATE = __BODY_TEMPLATE;')
   .replace('export default {', 'const worker = {');
 assert.ok(!/^import /m.test(backend), 'unexpected Worker import');
 const workerGlobals = {
   __AppCore: require('../lib/app-core.js'),
+  __ExerciseMedia: require('../lib/exercise-media.js'),
   __EXERCISE_LIBRARY: require('../lib/exercise-library.json'),
   __BODY_TEMPLATE: require('../program_templates/body-recomposition-v1.json')
 };
@@ -557,8 +559,10 @@ test('every fixed exercise has exactly one existing image and AI exercises are m
   assert.equal(src('Chin-ups'), extra.pull_up.src);
   assert.ok(src('Hammer curl με αλτήρες').includes('ex_hammer_curl.png'));
   assert.ok(src('Incline dumbbell press').includes('ex_incline_dumbbell_press.png'));
-  for (const name of ['Goblet squat', 'Nordic curl', 'Military press', 'Moderate cardio', 'Cable fly', 'Hanging knee raise'])
-    assert.equal(src(name), null, name + ' must keep the SVG fallback (no substitute image)');
+  for (const name of ['Goblet squat', 'Nordic curl', 'Military press', 'Moderate cardio', 'Cable fly'])
+    assert.equal(src(name), null, name + ' has no image of its own (the engine swaps or rejects it)');
+  assert.ok(src('Hanging knee raise').includes('ex_hanging_leg_raise.png'));
+  assert.ok(src('Mountain climbers').includes('ex_mountain_climber.png'));
   assert.ok(exerciseMediaFor({ id: 'ua1', name: 'Incline dumbbell press' }).src.includes('ex_incline_dumbbell_press.png'));
 });
 
@@ -566,12 +570,18 @@ test('every canonical library exercise has a dedicated local image or an explici
   const crypto = require('node:crypto');
   const M = require('../lib/exercise-media.js');
   const library = require('../lib/exercise-library.json').exercises;
-  const explicitNone = ['ex_cable_fly', 'ex_hanging_knee_raise', 'ex_moderate_cardio'];
   const bySrc = new Map();
+  const byId = new Map(library.map(ex => [ex.id, ex]));
   for (const ex of library) {
     assert.ok(Object.prototype.hasOwnProperty.call(M.CANONICAL_EXERCISE_MEDIA, ex.id), 'unmapped library exercise: ' + ex.id);
     const media = M.exerciseMediaFor({ id: ex.id, name: ex.name.en });
-    if (explicitNone.includes(ex.id)) { assert.equal(media, null, ex.id); continue; }
+    if (ex.retired) {
+      // Retired exercises are never offered; they resolve to a replacement that has its own image.
+      const replacement = byId.get(ex.replacedBy);
+      assert.ok(replacement && !replacement.retired, ex.id + ' needs an active replacedBy');
+      assert.ok(M.exerciseMediaFor({ id: replacement.id, name: replacement.name.en }), ex.id + ' replacement needs an image');
+      continue;
+    }
     assert.ok(media && fs.existsSync(path.join(root, media.src)), 'missing image for ' + ex.id);
     assert.ok(!bySrc.has(media.src), media.src + ' shared by ' + ex.id + ' and ' + bySrc.get(media.src));
     bySrc.set(media.src, ex.id);

@@ -77,7 +77,7 @@ function anthropicReply(body) {
         const w2 = program.workouts.find(w => w.workoutId === 'workout02');
         const present = new Set(w2.exercises.map(e => e.id));
         const isLeg = e => (e.primaryMuscles || []).some(m => /quad|glute|hamstring|calf|calves/.test(m));
-        const swapIn = library.find(e => !present.has(e.id) && isLeg(e) && e.tracking !== 'cardio') || library.find(e => !present.has(e.id) && e.tracking !== 'cardio');
+        const swapIn = library.find(e => !e.retired && !present.has(e.id) && isLeg(e) && e.tracking !== 'cardio') || library.find(e => !e.retired && !present.has(e.id) && e.tracking !== 'cardio');
         stub.replaced = { from: w2.exercises[0].id, to: swapIn.id };
         return toolUse('replaceExercise', { workoutId: 'workout02', exerciseId: w2.exercises[0].id, exercise: { exerciseId: swapIn.id } }, 1);
       }
@@ -112,6 +112,8 @@ function anthropicReply(body) {
         { workoutId: 'workout01', exercises: [{ exerciseId: 'ex_barbell_bench_press', sets: 3, reps: '8', rest: 120 }, { exerciseId: 'ex_seated_cable_row', sets: 3, reps: '10', rest: 90 }] },
         { workoutId: 'workout02', labels: { en: 'Legs Day', el: 'Ημέρα ποδιών' }, exercises: [{ exerciseId: 'ex_leg_press', sets: 4, reps: '10', rest: 120 }] }
       ] }, 0) : text('Το νέο πρόγραμμα αποθηκεύτηκε.');
+    case 'noimage':
+      return step === 0 ? toolUse('addExercise', { workoutId: 'workout02', exercise: { name: 'Goblet squat', sets: 3, reps: '10', rest: 90 } }, 0) : text('Goblet squat has no image, so it was not added.');
     case 'fake':
       return text('Done! I updated your program and saved the new workout titles.');
     case 'truncated':
@@ -155,8 +157,10 @@ async function assertUiMatchesStore(page, profile, langCode) {
   assert.deepEqual(shown, seq.map(w => ({ id: w.workoutId, title: labels[w.workoutId][langCode] })), 'Training tabs must match stored workoutSequence titles/order');
   for (const w of seq) {
     await page.locator(`#daypicker button[data-day="${w.workoutId}"]`).click();
-    const cards = await page.$$eval('#exerciseList .exercise-card', cs => cs.length);
-    assert.equal(cards, w.exercises.length, `${w.workoutId} must render ${w.exercises.length} exercise cards`);
+    const cards = await page.$$eval('#exerciseList .exercise-card', cs => cs.map(c => ({ img: !!c.querySelector('.exercise-image-trigger img'), name: (c.querySelector('.name') || c).textContent.trim().slice(0, 40) })));
+    assert.equal(cards.length, w.exercises.length, `${w.workoutId} must render ${w.exercises.length} exercise cards`);
+    const noImage = cards.filter(c => !c.img).map(c => c.name);
+    assert.deepEqual(noImage, [], `${w.workoutId}: every exercise must show an image`);
   }
   const state = await page.evaluate(() => ({ currentDay, hero: document.getElementById('heroTitle').textContent, status: document.getElementById('sequenceStatus').textContent, rendered: verifyRenderedProgram() }));
   assert.equal(state.hero, labels[state.currentDay][langCode], 'Home hero title must use the stored title');
@@ -214,8 +218,10 @@ async function main() {
   });
   const profiles = {
     a: legacy('Synthetic AI A', {
-      upperA: [{ id: 'ua1', name: { en: 'Incline dumbbell press', el: 'Πιέσεις επικλινούς με αλτήρες' }, cat: 'chest', sets: 3, reps: '8-10', rest: 90 }],
-      lowerA: [{ id: 'la1', name: { en: 'Back squat', el: 'Καθίσματα' }, cat: 'legs', sets: 3, reps: '6-8', rest: 120 }]
+      upperA: [{ id: 'ua1', name: { en: 'Incline dumbbell press', el: 'Πιέσεις επικλινούς με αλτήρες' }, cat: 'chest', sets: 3, reps: '8-10', rest: 90 },
+        { id: 'ex_cable_fly', name: { en: 'Cable Fly', el: 'Ανοίγματα στο cable' }, cat: 'chest', sets: 3, reps: '12-15', rest: 75 }],
+      lowerA: [{ id: 'la1', name: { en: 'Back squat', el: 'Καθίσματα' }, cat: 'legs', sets: 3, reps: '6-8', rest: 120 },
+        { id: 'custom_goblet_squat', name: 'Goblet squat', cat: 'legs', sets: 3, reps: '10', rest: 90 }]
     }, 'gym_upperLower4'),
     b: legacy('Synthetic AI B', {
       upperA: [{ id: 'ub1', name: { en: 'Seated cable row', el: 'Κωπηλατική καθιστή' }, cat: 'back', sets: 3, reps: '10-12', rest: 75 }],
@@ -297,6 +303,11 @@ async function main() {
     assert.deepEqual(profile.completionHistory, profiles.a.completionHistory);
     assert.equal(await readDoc(db, users.a.uid, 'exercise-weights'), weights);
     assert.equal(await readDoc(db, users.a.uid, `workout-log:${priorDate}`), priorLog);
+    const upperA = profile.workoutSequence.find(w => w.workoutId === 'upperA').exercises.map(e => e.id);
+    const lowerA = profile.workoutSequence.find(w => w.workoutId === 'lowerA').exercises.map(e => e.id);
+    assert.deepEqual(upperA, ['ua1', 'ex_machine_chest_press'], 'retired Cable Fly swapped, other IDs kept');
+    assert.equal(lowerA[0], 'la1');
+    assert.ok(!lowerA.includes('custom_goblet_squat') && lowerA.length === 2, 'image-less custom exercise swapped: ' + lowerA);
     await assertUiMatchesStore(page, profile, 'en');
     const legacyTitles = Object.values(AppCore.workoutLabelMap(ordered(profile))).map(l => l.en);
     assert.ok(!legacyTitles.some(t => ['Chest & Triceps', 'Legs — Strength', 'Back & Shoulders', 'Legs — Volume'].includes(t)), 'owner-only names must not be global defaults: ' + legacyTitles);
@@ -423,6 +434,13 @@ async function main() {
     assert.equal(await readDoc(db, users.a.uid, 'profile'), stable);
     assert.ok(invalid.some(m => m.text.startsWith('Not saved')), JSON.stringify(invalid));
     record('invalid_tool_input_reports_not_saved', 'PASS');
+
+    // 16b: an exercise without an image is rejected by the Worker, nothing saved.
+    const noImage = await ask(page, 'Add goblet squats #scenario=noimage');
+    assert.equal(await readDoc(db, users.a.uid, 'profile'), stable);
+    assert.ok(noImage.some(m => m.text.startsWith('Not saved')) && !noImage.some(m => m.cls.includes('success')), JSON.stringify(noImage));
+    assert.match(JSON.stringify(stub.requests.at(-1).messages.at(-1).content), /exercise_has_no_image/);
+    record('exercise_without_image_rejected', 'PASS');
 
     // 17: failed Firestore commit → atomic rollback, backup untouched, failure shown.
     const backupStable = await readDoc(db, users.a.uid, 'program-template-backup-v1');
